@@ -41,7 +41,7 @@ const hideTime = useStorage('hide-time', 17);
 const auditoriumMappings = useStorage<Record<string, string>>('timetable-auditorium-mappings', {});
 
 const animation = useStorage('animation', 0x00);
-const animationSpeed = useStorage('animation-speed', 0x07);
+const animationSpeed = useStorage('animation-speed', 0x08);
 
 const theatreName = useStorage('theatre-name', 'Pathé');
 const motd = useStorage('motd', '');
@@ -377,7 +377,7 @@ function generatePacket(displayLines: DisplayLine[] = fillEmptyLinesWithShows(cu
         if (line.align === 'marquee' || line.align === 'marquee-reverse') {
             marqueeTextCommands.push(new qmln.CommandShowTextImmediately(
                 line.align === 'marquee' ? 0x06 : line.align === 'marquee-reverse' ? 0x05 : 0x00,
-                undefined, undefined, line.fcolor, line.bcolor, undefined, i + 1, line.textString
+                Number(animationSpeed.value), undefined, line.fcolor, line.bcolor, undefined, i + 1, line.textString
             ));
         } else {
             stillTextCommands.push(new qmln.CommandShowTextString(

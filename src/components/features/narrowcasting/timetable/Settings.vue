@@ -23,7 +23,7 @@ const isStartedTime = useStorage('is-started-time', 9);
 const hideTime = useStorage('hide-time', 17);
 
 const animation = useStorage('animation', 0x00);
-const animationSpeed = useStorage('animation-speed', 0x07);
+const animationSpeed = useStorage('animation-speed', 0x08);
 
 const theatreName = useStorage('theatre-name', 'Pathé');
 const motd = useStorage('motd', '');
