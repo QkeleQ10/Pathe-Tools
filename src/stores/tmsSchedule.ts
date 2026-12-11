@@ -4,6 +4,7 @@ import { defineStore } from 'pinia'
 import { FileMetadata, PLF, Show } from '@/scripts/types.ts'
 import { showDialog } from '@/scripts/dialogManager';
 import { getAuditoriumNumber } from '@/scripts/auditoriums';
+import { useFilmInfoStore } from '@/stores/filmInfo';
 
 interface TmsScheduleJson {
     timetable: Show[],
@@ -11,13 +12,13 @@ interface TmsScheduleJson {
 }
 
 export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
+    const filmInfoStore = useFilmInfoStore();
+    const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time', false);
+
     const table = ref<Show[]>([]);
     const metadata = ref<FileMetadata | {}>({});
     const status = ref<'no-connection' | 'no-credentials' | 'sending' | 'sent' | 'send-error' | 'receiving' | 'received' | 'receive-error' | 'error'>('no-connection');
     const flags = ref<string[]>([]);
-
-    const defaultIntermissionDuration = useStorage('default-intermission-duration', 12) // duration of intermissions in minutes
-    const specialIntermissionDuration = useStorage('special-intermission-duration', 20) // duration of intermissions in minutes
 
     async function filesUploaded(fileList: File[] | FileList | null) {
         try {
@@ -51,33 +52,61 @@ export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
     }
 
     async function importJson(json: TmsScheduleJson): Promise<void> {
-        return new Promise<void>((resolve, reject) => {
-            if (!json || !Object.values(json)?.[0] || !('timetable' in json) || !('metadata' in json)) return reject(new Error('Invalid JSON format'));
+        if (!json || !Object.values(json)?.[0] || !('timetable' in json) || !('metadata' in json)) {
+            throw new Error('Invalid JSON format');
+        }
 
-            const parsedTable = json.timetable.map(obj => {
-                let { title, tags, plfs } = extractTags(obj.playlist);
+        const parsedTable = json.timetable.map(obj => {
+            let { title, tags, plfs } = extractTags(obj.playlist);
 
-                return {
-                    ...obj,
-                    title,
-                    tags,
-                    plfs,
-                    scheduledTime: obj.scheduledTime && new Date(obj.scheduledTime),
-                    showTime: obj.showTime && new Date(obj.showTime),
-                    mainShowTime: obj.mainShowTime && new Date(obj.mainShowTime),
-                    intermissionTime: obj.intermissionTime && new Date(obj.intermissionTime),
-                    creditsTime: obj.creditsTime && new Date(obj.creditsTime),
-                    endTime: obj.endTime && new Date(obj.endTime)
-                }
-            });
-
-            const shiftedTable = shouldShiftToToday() ? shiftScheduleToToday(parsedTable) : parsedTable;
-
-            table.value = shiftedTable;
-            metadata.value = json.metadata;
-
-            resolve();
+            return {
+                ...obj,
+                title,
+                tags,
+                plfs,
+                hasCreditsStinger: obj.hasCreditsStinger ?? false,
+                scheduledTime: obj.scheduledTime && new Date(obj.scheduledTime),
+                showTime: obj.showTime && new Date(obj.showTime),
+                mainShowTime: obj.mainShowTime && new Date(obj.mainShowTime),
+                intermissionTime: null,
+                creditsTime: obj.creditsTime && new Date(obj.creditsTime),
+                endTime: obj.endTime && new Date(obj.endTime)
+            }
         });
+
+        const shiftedTable = shouldShiftToToday() ? shiftScheduleToToday(parsedTable) : parsedTable;
+        const filmInfos = await Promise.all(
+            shiftedTable.map(show => filmInfoStore.getFilmInfo(show.feature))
+        );
+
+        const enrichedTable = shiftedTable.map((show, index) => {
+            const filmInfo = filmInfos[index];
+            if (!filmInfo) {
+                console.warn(`No film info found for CPL ${show.feature}`);
+                return {
+                    ...show,
+                    intermissionTime: null,
+                    hasCreditsStinger: false,
+                };
+            }
+
+            let intermissionTime: Date | null = null;
+            if (useSupabaseIntermissionTime.value && filmInfo.intermissionTimeMs !== null) {
+                // TODO: Currently opt-in during testing phase!
+                // TODO: Verify what intermissionTimeMs is relative to.
+                if (!show.mainShowTime) throw new Error(`Missing mainShowTime for CPL ${show.feature}`);
+                intermissionTime = new Date(show.mainShowTime.getTime() + filmInfo.intermissionTimeMs);
+            }
+
+            return {
+                ...show,
+                intermissionTime,
+                hasCreditsStinger: filmInfo.hasCreditsStinger === true,
+            };
+        });
+
+        table.value = enrichedTable;
+        metadata.value = json.metadata;
     }
 
     async function transformToJson(file: File): Promise<TmsScheduleJson> {
@@ -114,22 +143,14 @@ export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
                         auditoriumNumber: auditoriumToNumber(obj.AUDITORIUM),
                         scheduledTime: timeStringToDate(obj.SCHEDULED_TIME),
                         showTime: timeStringToDate(obj.SHOW_TIME),
+                        mainShowTime: timeStringToDate(obj.FEATURE_TIME) ?? undefined,
+                        intermissionTime: null,
                         creditsTime: timeStringToDate(obj.CREDITS_TIME) || timeStringToDate(obj.END_TIME),
                         endTime: timeStringToDate(obj.END_TIME),
                         duration: obj.DURATION,
-                        hasIntermission: obj.PLAYLIST.includes('PAUZE')
+                        hasIntermission: obj.PLAYLIST.includes('PAUZE'),
+                        hasCreditsStinger: false,
                     };
-                    const featureTime = timeStringToDate(obj.FEATURE_TIME);
-
-                    // If the difference between SCHEDULED_TIME and FEATURE_TIME is more than 30 minutes, then FEATURE_TIME is probably the end of the intermission (so subtract {intermissionDuration} minutes for the intermission time). Otherwise, it's probably the main show time.
-                    if (featureTime && featureTime.getTime() - show.scheduledTime.getTime() > 1800000) {
-                        let intermissionDuration = show.playlist.includes('FILM+')
-                            ? specialIntermissionDuration.value
-                            : defaultIntermissionDuration.value
-                        show.intermissionTime = new Date(featureTime.getTime() - (intermissionDuration * 60000));
-                    } else {
-                        show.mainShowTime = featureTime;
-                    }
 
                     return show;
                 });
@@ -272,7 +293,6 @@ export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
             scheduledTime: show.scheduledTime && shiftDate(show.scheduledTime),
             showTime: show.showTime && shiftDate(show.showTime),
             mainShowTime: show.mainShowTime && shiftDate(show.mainShowTime),
-            intermissionTime: show.intermissionTime && shiftDate(show.intermissionTime),
             creditsTime: show.creditsTime && shiftDate(show.creditsTime),
             endTime: show.endTime && shiftDate(show.endTime)
         };

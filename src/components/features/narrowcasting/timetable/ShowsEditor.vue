@@ -62,6 +62,7 @@ function addShow() {
         title: '',
         auditorium: '',
         scheduledTime,
+        hasIntermission: false,
         intermissionTime: null,
         intermissionEndTime: null,
         tags: {
@@ -91,6 +92,7 @@ function updateEditedTitle(value: string) {
 function clearEditedIntermission() {
     if (!showBeingEdited.value) return;
 
+    showBeingEdited.value.hasIntermission = false;
     showBeingEdited.value.intermissionTime = null;
     showBeingEdited.value.intermissionEndTime = null;
 }
@@ -102,8 +104,11 @@ function addEditedIntermission() {
     intermissionTime.setSeconds(0, 0);
     intermissionTime.setMinutes(Math.ceil((intermissionTime.getMinutes() + 1) / 5) * 5);
 
+    showBeingEdited.value.hasIntermission = true;
     showBeingEdited.value.intermissionTime = intermissionTime;
-    showBeingEdited.value.intermissionEndTime = new Date(intermissionTime.getTime() + (15 * 60000));
+    showBeingEdited.value.intermissionEndTime = showBeingEdited.value.hasIntermission
+        ? new Date(intermissionTime.getTime() + (15 * 60000))
+        : null;
 }
 </script>
 
@@ -135,7 +140,7 @@ function addEditedIntermission() {
                             &bullet; Gestart
                         </template>
                     </small>
-                    <template v-if="show.intermissionTime">
+                    <template v-if="show.hasIntermission && show.intermissionTime">
                         <br>
                         <small>
                             Pauze: {{ format(show.intermissionTime, 'HH:mm', { locale: nl }) }}
@@ -200,7 +205,7 @@ function addEditedIntermission() {
                                     </Input>
                                 </div>
                             </div>
-                            <div class="group" v-if="showBeingEdited.intermissionTime">
+                            <div class="group" v-if="showBeingEdited.hasIntermission && showBeingEdited.intermissionTime">
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                                     <div>
                                         <div class="label">Start pauze</div>

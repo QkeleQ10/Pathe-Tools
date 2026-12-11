@@ -26,7 +26,7 @@ watch(store, () => hideFileTypeNotice.value = false, { deep: true });
                     <br>
                     <small>
                         Bevat {{ store.table.length }} voorstellingen
-                        {{store.table.some(show => show.intermissionTime) ? 'met pauzes' : ''}}
+                        {{store.table.some(show => show.hasIntermission) ? 'met pauzes' : ''}}
                     </small>
                 </p>
                 <p v-else style="margin: 0; flex-grow: 1;">

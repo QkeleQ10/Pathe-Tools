@@ -82,12 +82,14 @@ function openExternalLink(url: string) {
                 op
                 bij Pathé Utrecht Leidsche Rijn!
             </p>
-            <div class="flex" style="gap: 24px;">
+            <div class="flex" style="flex-direction: column; gap: 12px;">
                 <Button class="tertiary" title="E-mail" @click="openExternalLink('mailto:quinten@althues.nl')">
-                    E-mail
+                    <Icon>mail</Icon>
+                    quinten@althues.nl
                 </Button>
                 <Button class="tertiary" title="GitHub"
                     @click="openExternalLink('https://github.com/QkeleQ10/Pathe-Tools')">
+                    <Icon>code</Icon>
                     GitHub
                 </Button>
             </div>
@@ -98,8 +100,10 @@ function openExternalLink(url: string) {
         <ModalDialog v-if="!dismissedNotification" @dismiss="dismissedNotification = true">
             <p>
                 Sinds de nieuwe RosettaBrige-update worden pauzes niet ingeladen in de tijdenlijst en de omroepen.
+                <br>
+                Ook is er tijdelijk geen manier om aan te duiden of een film een post-credits-scène heeft.
                 <br><br>
-                Ik ben op zoek naar een oplossing.
+                Een oplossing is in de maak!
             </p>
         </ModalDialog>
     </Transition>

@@ -41,7 +41,7 @@ export const colTypes: { content: (show: UsherShow, ...args: any[]) => string; l
         content: (show) =>
             show.hasIntermission
                 ? show.intermissionTime
-                    ? format(show.intermissionTime, 'HH:mm:ss')
+                    ? format(show.intermissionTime, 'HH:mm:ss') + '?'
                     : 'pauze?'
                 : ''
         , label: "Pauze", colHeading: "Pauze", value: 'intermissionTime', icon: 'schedule', defaultWidth: 14, minWidth: 5

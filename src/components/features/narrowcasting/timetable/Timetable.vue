@@ -18,6 +18,7 @@ const internetTime = inject<Ref<Date>>('internetTime', ref(new Date()));
 const store = useTmsScheduleStore();
 
 const defaultIntermissionDuration = useStorage('default-intermission-duration', 12)
+const specialIntermissionDuration = useStorage('special-intermission-duration', 20)
 
 const addresses = useStorage('addresses', ["10.10.87.81", "10.10.87.82"]);
 
@@ -149,7 +150,9 @@ const showsSoon = computed(() => {
 
 const showsInIntermission = computed(() => {
     return shows.value.filter(show =>
-        show.intermissionTime && show.intermissionTime.getTime() - 60000 < internetTime.value.getTime() &&
+        show.hasIntermission &&
+        show.intermissionTime &&
+        show.intermissionTime.getTime() - 60000 < internetTime.value.getTime() &&
         show.intermissionEndTime && show.intermissionEndTime.getTime() + 60000 > internetTime.value.getTime()
     );
 });
@@ -570,8 +573,16 @@ async function refresh() {
                 },
                 auditorium: transformedAuditorium,
                 scheduledTime: show.scheduledTime,
-                intermissionTime: show.intermissionTime as Date | null,
-                intermissionEndTime: show.intermissionTime ? new Date(show.intermissionTime.getTime() + defaultIntermissionDuration.value * 60000) : null,
+                hasIntermission: show.hasIntermission,
+                intermissionTime: show.intermissionTime ?? null,
+                intermissionEndTime: show.hasIntermission && show.intermissionTime
+                    ? new Date(
+                        show.intermissionTime.getTime()
+                        + (show.playlist.includes('FILM+')
+                            ? specialIntermissionDuration.value
+                            : defaultIntermissionDuration.value) * 60000
+                    )
+                    : null,
             }
         });
 

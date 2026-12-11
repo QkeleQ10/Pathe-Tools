@@ -60,6 +60,7 @@ function addRule() {
         },
         filter: {
             plfOnly: false,
+            withIntermissionOnly: false,
             lastShowOnly: false,
             firstShowOnly: false,
             playlistTitleIncludes: '',
@@ -99,6 +100,7 @@ function addRule() {
                 <template v-else>elke </template>
                 <template v-if="rule.filter.plfOnly">4DX-voorstelling </template>
                 <template v-else>voorstelling </template>
+                <template v-if="rule.filter.withIntermissionOnly">met pauze </template>
                 <template v-if="rule.filter.playlistTitleIncludes">met <i>{{
                     rule.filter.playlistTitleIncludes
                         }}</i> in de titel
@@ -152,6 +154,9 @@ function addRule() {
                     <div class="dialog-section-container">
                         <InputCheckbox :identifier="rule.id + 'plfOnly'" v-model="rule.filter.plfOnly">
                             Alleen 4DX-voorstellingen
+                        </InputCheckbox>
+                        <InputCheckbox :identifier="rule.id + 'withIntermissionOnly'" v-model="rule.filter.withIntermissionOnly">
+                            Alleen voorstellingen met pauze
                         </InputCheckbox>
                         <InputCheckbox :identifier="rule.id + 'lastShowOnly'" v-model="rule.filter.lastShowOnly">
                             Alleen de laatste overeenkomst

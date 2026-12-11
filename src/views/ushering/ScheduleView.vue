@@ -14,8 +14,6 @@ import ColsBuilder, { defaultColumns } from '@/components/features/ushering/sche
 
 const store = useTmsScheduleStore();
 
-const stingers = useStorage<string[]>('cstingers', ['Spider-Man: Brand New Day', 'Avengers: Endgame Encore', 'Resident Evil']);
-
 const sortBy = useStorage<'scheduledTime' | 'creditsTime'>('schedule-sort-by', 'creditsTime');
 const columns = useStorage<{ type: string; width: number }[]>('schedule-columns', defaultColumns);
 
@@ -40,7 +38,6 @@ const pages = computed<UsherShow[][]>(() => {
         row => row.plfs.some(plf => plfTypes.value[plf])
     ) || []
     let arr = store.table?.map((show: Show, i: number) => {
-        const hasCreditsStinger = stingers.value.includes(show.title?.trim())
         const overlapWithPLF = plfRows.some(plf =>
             (show.creditsTime || show.endTime).getTime() - plf.scheduledTime.getTime() >= plfTimeBefore.value * -60000 &&
             (show.creditsTime || show.endTime).getTime() - (plf.mainShowTime?.getTime() ?? (plf.showTime.getTime() + 900000)) <= 0
@@ -49,10 +46,9 @@ const pages = computed<UsherShow[][]>(() => {
         return {
             ...show,
             overlapWithPLF,
-            hasCreditsStinger,
             nearbyPLFs: [],
             timeToNextUsherout: store.table[i + 1]
-                ? (store.table[i + 1].creditsTime || store.table[i + 1].endTime).getTime() - (hasCreditsStinger ? show.endTime : (show.creditsTime || show.endTime)).getTime()
+                ? (store.table[i + 1].creditsTime || store.table[i + 1].endTime).getTime() - (show.hasCreditsStinger ? show.endTime : (show.creditsTime || show.endTime)).getTime()
                 : undefined,
             nextStartTime: nextShow?.scheduledTime
         } as UsherShow

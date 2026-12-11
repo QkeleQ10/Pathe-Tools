@@ -19,16 +19,16 @@ export type Show = {
     scheduledTime: Date;
     showTime: Date;
     mainShowTime?: Date;
-    intermissionTime?: Date;
+    intermissionTime: Date | null;
     creditsTime: Date;
     endTime: Date;
     duration: string;
     hasIntermission: boolean;
+    hasCreditsStinger: boolean;
 };
 
 export type UsherShow = Show & {
     overlapWithPLF?: boolean;
-    hasCreditsStinger?: boolean;
     nextStartTime?: Date;
     timeToNextUsherout?: number;
     nearbyPLFs?: PLF[];
@@ -40,6 +40,7 @@ export type TimetableShow = {
     title: string,
     auditorium: string,
     scheduledTime: Date,
+    hasIntermission: boolean,
     intermissionTime: Date | null,
     intermissionEndTime: Date | null,
     tags: {
@@ -147,6 +148,7 @@ export type AnnouncementRule = {
     };
     filter: {
         plfOnly: boolean;
+        withIntermissionOnly: boolean;
         lastShowOnly: boolean;
         firstShowOnly: boolean;
         playlistTitleIncludes: string;

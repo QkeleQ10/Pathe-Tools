@@ -111,7 +111,7 @@ const showsByEntryTime = computed(() =>
 );
 
 const showsWithIntermission = computed(() =>
-    showsWithSeats.value.filter(show => show.intermissionTime)
+    showsWithSeats.value.filter(show => show.hasIntermission && show.intermissionTime)
 );
 
 const showsWith4dx = computed(() =>

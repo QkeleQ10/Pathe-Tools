@@ -20,8 +20,6 @@ const props = defineProps<{
 
 const auditoriumMappings = useStorage<Record<string, string>>('schedule-auditorium-mappings', {});
 
-const stingers = useStorage<string[]>('cstingers', ['Spider-Man: Brand New Day', 'Avengers: Endgame Encore', 'Resident Evil']);
-
 const displayPreshowDuration = useStorage('show-preshow-duration', 1);
 const displayCreditsDuration = useStorage('show-credits-duration', 1);
 const shortGapInterval = useStorage('short-gap-interval', 10);
@@ -39,21 +37,6 @@ const contextMenuVisible = ref(false);
 const contextMenuX = ref(0);
 const contextMenuY = ref(0);
 const printRow = ref(true);
-
-function toggleCreditsStinger(title: string) {
-    const trimmedTitle = title?.trim()
-    if (!trimmedTitle) return
-
-    try {
-        if (stingers.value.includes(trimmedTitle)) {
-            stingers.value.splice(stingers.value.indexOf(trimmedTitle), 1)
-        } else {
-            stingers.value.push(trimmedTitle)
-        }
-    } catch (error) {
-        console.error('Failed to toggle post-credits:', error)
-    }
-}
 
 function displayContextMenu(event: MouseEvent) {
     event.preventDefault();
@@ -163,11 +146,6 @@ const plfIcons: Record<PLF, any> = {
     <Transition>
         <ContextMenu v-if="contextMenuVisible" class="dark" @click-outside="contextMenuVisible = false"
             :x="contextMenuX" :y="contextMenuY">
-            <button @click="toggleCreditsStinger(show.title); contextMenuVisible = false">
-                <div class="check" :class="{ 'empty': !stingers.includes(show.title?.trim()) }">
-                </div>
-                Post-credits-scène bij {{ show.title }}
-            </button>
             <button @click="printRow = !printRow; contextMenuVisible = false">
                 <div class="check" :class="{ 'empty': printRow }"></div>
                 Voorstelling verwijderen uit lijst

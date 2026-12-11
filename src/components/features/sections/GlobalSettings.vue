@@ -13,6 +13,7 @@ const dialogActive = ref(false);
 
 const defaultIntermissionDuration = useStorage('default-intermission-duration', 12) // duration of intermissions in minutes
 const specialIntermissionDuration = useStorage('special-intermission-duration', 20) // duration of intermissions in minutes
+const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time', false)
 
 function exportSettings(): void {
     const data: Record<string, any> = {};
@@ -88,6 +89,9 @@ function clearSettings(): void {
                         <span class="unit">minuten</span>
                     </InputGroup>
                 </div>
+                <InputSwitch identifier="useSupabaseIntermissionTime" v-model="useSupabaseIntermissionTime">
+                    Experimentele pauzetijdberekening
+                </InputSwitch>
             </SettingsSection>
 
             <SettingsSection category-id="auditoriums" title="Zalen">

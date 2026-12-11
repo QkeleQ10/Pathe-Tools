@@ -15,6 +15,7 @@ const presetConfigurations = inject<{ [key: string]: { name: string, lines: () =
 
 const defaultIntermissionDuration = useStorage('default-intermission-duration', 12) // duration of intermissions in minutes
 const specialIntermissionDuration = useStorage('special-intermission-duration', 20) // duration of intermissions in minutes
+const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time', false)
 
 const addresses = useStorage('addresses', ["10.10.87.81", "10.10.87.82"]);
 
@@ -124,6 +125,9 @@ function showFormattingInfo() {
                         <span class="unit">minuten</span>
                     </InputGroup>
                 </div>
+                <InputSwitch identifier="useSupabaseIntermissionTime" v-model="useSupabaseIntermissionTime">
+                    Experimentele pauzetijdberekening
+                </InputSwitch>
             </SettingsSection>
 
             <SettingsSection category-id="show-details" title="Voorstellingen">

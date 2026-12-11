@@ -124,6 +124,7 @@ function showMatchesRule(show: Show, rule: AnnouncementRule) {
     const triggerTime = show[rule.trigger.property];
     if (!triggerTime || !triggerTime.getTime()) return false;
     if (rule.filter.plfOnly && !show.auditorium.includes('4DX')) return false;
+    if (rule.filter.withIntermissionOnly && !show.hasIntermission) return false;
     if (rule.filter.playlistTitleIncludes && !show.title.toLowerCase().includes(rule.filter.playlistTitleIncludes.toLowerCase())) return false;
     if (rule.filter.playlistTitleExcludes && show.title.toLowerCase().includes(rule.filter.playlistTitleExcludes.toLowerCase())) return false;
     return true;
