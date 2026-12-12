@@ -1,5 +1,5 @@
 export function getAuditoriumToken(auditorium: string) {
-    return auditorium.replace(/^\D+(?=\d)/, '').trim();
+    return auditorium.replace(/\s\((.*)\)$/, '').replace(/^\D+(?=\d)/, '').trim();
 }
 
 export function getDefaultTimetableAuditoriumName(auditorium: string) {
