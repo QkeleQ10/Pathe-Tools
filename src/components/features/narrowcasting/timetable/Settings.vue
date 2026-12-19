@@ -23,7 +23,7 @@ const aboutToStartTime = useStorage('about-to-start-time', 0);
 const isStartedTime = useStorage('is-started-time', 9);
 const hideTime = useStorage('hide-time', 17);
 
-const animation = useStorage('animation', 0x00);
+const animation = useStorage('animation', 0x04);
 const animationSpeed = useStorage('animation-speed', 0x08);
 
 const theatreName = useStorage('theatre-name', 'Pathé');
@@ -33,7 +33,7 @@ const displayAgeTags = useStorage('additional-age-rating', true);
 const displayPlfTags = useStorage('additional-plf', true);
 const displayLanguageTags = useStorage('additional-language', true);
 
-const autoBlack = useStorage('auto-black', true);
+const autoBlackout = useStorage('auto-blackout', true);
 
 const autoConfigShows = useStorage('auto-config-shows', 'walkin');
 const autoConfigNoShows = useStorage('auto-config-no-shows', 'walkout');
@@ -209,11 +209,10 @@ function showFormattingInfo() {
                         <span class="unit">/9</span>
                     </InputGroup>
                 </div>
-                <InputSwitch identifier="autoBlack" v-model="autoBlack">
+                <InputSwitch identifier="autoBlackout" v-model="autoBlackout">
                     Verlichting 's nachts uitschakelen
                     <small>
-                        Tussen 01:00 en 09:30 is het bord zwart als er in de komende 3 uur geen inlopen
-                        zijn.
+                        Tussen 01:00 en 09:00 is het bord zwart, <br>tenzij er tussen de komende 3 uur en het afgelopen uur voorstellingen plaatsvinden.
                     </small>
                 </InputSwitch>
 

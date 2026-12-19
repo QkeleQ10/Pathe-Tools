@@ -41,7 +41,7 @@ const hideTime = useStorage('hide-time', 17);
 
 const auditoriumMappings = useStorage<Record<string, string>>('timetable-auditorium-mappings', {});
 
-const animation = useStorage('animation', 0x00);
+const animation = useStorage('animation', 0x04);
 const animationSpeed = useStorage('animation-speed', 0x08);
 
 const theatreName = useStorage('theatre-name', 'Pathé');
@@ -51,7 +51,7 @@ const displayAgeTags = useStorage('additional-age-rating', true);
 const displayPlfTags = useStorage('additional-plf', true);
 const displayLanguageTags = useStorage('additional-language', true);
 
-const autoBlack = useStorage('auto-black', true);
+const autoBlackout = useStorage('auto-blackout', true);
 
 const autoConfigShows = useStorage('auto-config-shows', 'walkin');
 const autoConfigNoShows = useStorage('auto-config-no-shows', 'walkout');
@@ -144,8 +144,30 @@ const showsSoon = computed(() => {
         .sort((a, b) => a.scheduledTime.getTime() - b.scheduledTime.getTime())
         .filter(show =>
             show.scheduledTime.getTime() - internetTime.value.getTime() > -(hideTime.value * 60000) &&
-            show.scheduledTime.getTime() - internetTime.value.getTime() < 180 * 60000
-        ); // shows starting within -17 minutes and 3 hours from now
+            show.scheduledTime.getTime() - internetTime.value.getTime() < 24 * 60 * 60000
+        ); // shows starting within -17 minutes and 24 hours from now
+});
+
+// whether any show will start within the next 3 hours, is still running, or has ended in the past 1 hour
+const isCinemaOperating = computed(() => {
+    const now = internetTime.value.getTime();
+
+    return shows.value.some(show => {
+        const startsWithinThreeHours = show.scheduledTime.getTime() >= now
+            && show.scheduledTime.getTime() - now <= 3 * 60 * 60000;
+        const isStillRunning = show.scheduledTime.getTime() <= now
+            && show.endTime.getTime() >= now;
+        const endedWithinPastHour = show.endTime.getTime() < now
+            && now - show.endTime.getTime() <= 60 * 60000;
+
+        return startsWithinThreeHours || isStillRunning || endedWithinPastHour;
+    });
+});
+
+// whether it's between 01:00 and 09:00 (exclusive)
+const isautoBlackoutoutTime = computed(() => {
+    const hours = internetTime.value.getHours();
+    return hours >= 1 && hours < 9;
 });
 
 const showsInIntermission = computed(() => {
@@ -355,10 +377,7 @@ function fillEmptyLinesWithShows(displayLines: DisplayLine[], now?: Date): Displ
 
 function generatePacket(displayLines: DisplayLine[] = fillEmptyLinesWithShows(currentConfiguration.value), shiftBeta: boolean = false): qmln.Packet {
     if (
-        autoBlack.value && !showsSoon.value.length && (
-            (internetTime.value.getHours() >= 1 && internetTime.value.getHours() < 9) ||
-            (internetTime.value.getHours() === 9 && internetTime.value.getMinutes() < 30)
-        )
+        autoBlackout.value && !isCinemaOperating.value && isautoBlackoutoutTime.value
     ) {
         return new qmln.Packet(
             undefined,
@@ -573,6 +592,7 @@ async function refresh() {
                 },
                 auditorium: transformedAuditorium,
                 scheduledTime: show.scheduledTime,
+                endTime: show.endTime,
                 hasIntermission: show.hasIntermission,
                 intermissionTime: show.intermissionTime ?? null,
                 intermissionEndTime: show.hasIntermission && show.intermissionTime
@@ -722,10 +742,7 @@ function formatStatus(i: number) {
                 </template>
             </div>
             <div id="matrix-display" :class="{
-                blackout: autoBlack && !showsSoon.length && (
-                    (internetTime.getHours() >= 1 && internetTime.getHours() < 9) ||
-                    (internetTime.getHours() === 9 && internetTime.getMinutes() < 30)
-                )
+                blackout: autoBlackout && !showsSoon.length && isautoBlackoutoutTime
             }">
                 <span id="matrix-display-title">Pathé Timetable</span>
                 <pre class="matrix-clock">{{ format(internetTime, 'HH:mm') }}</pre>

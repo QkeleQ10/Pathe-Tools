@@ -40,6 +40,7 @@ export type TimetableShow = {
     title: string,
     auditorium: string,
     scheduledTime: Date,
+    endTime: Date,
     hasIntermission: boolean,
     intermissionTime: Date | null,
     intermissionEndTime: Date | null,

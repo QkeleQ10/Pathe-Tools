@@ -62,6 +62,7 @@ function addShow() {
         title: '',
         auditorium: '',
         scheduledTime,
+        endTime: scheduledTime,
         hasIntermission: false,
         intermissionTime: null,
         intermissionEndTime: null,
