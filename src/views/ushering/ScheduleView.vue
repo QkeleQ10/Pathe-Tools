@@ -122,7 +122,7 @@ const { isOverDropZone } = useDropZone(main, {
             <main>
                 <template v-if="columnEditorOpen">
                     <div id="cols-builder-wrapper">
-                        <h3>Kolommen bewerken (bèta)</h3>
+                        <h3>Kolommen bewerken</h3>
                         <Button class="tertiary" @click="columnEditorOpen = false">Stoppen met bewerken</Button>
                         <ColsBuilder style="min-width: 600px;" v-model="columns" />
                     </div>
@@ -144,7 +144,7 @@ const { isOverDropZone } = useDropZone(main, {
                 <template v-if="columnEditorOpen">
                     <div id="rows-editor-wrapper">
                         <h3>Rijen</h3>
-                        <input type="checkbox" id="autoAdjustRowHeight" v-model="autoAdjustRowHeight" /> auto
+                        <input type="checkbox" id="autoAdjustRowHeight" v-model="autoAdjustRowHeight" /> Autom.
                         <input :disabled="autoAdjustRowHeight" type="range" min="0.5" max="1.5" step="0.01"
                             orient="vertical" v-model.number="rowHeightMultiplier"
                             style="height: 200px; writing-mode: vertical-lr;" />
@@ -245,21 +245,22 @@ const { isOverDropZone } = useDropZone(main, {
     margin-left: auto;
     margin-right: auto;
 
-    background-color: #11131677;
+    background-color: #111316dd;
     border: 1px solid #ffffff14;
-    border-radius: 5px;
+    border-radius: 8px;
 }
 
 #rows-editor-wrapper {
     position: absolute;
     display: flex;
     flex-direction: column;
-    top: 50%;
-    right: 16px;
-    transform: translateY(-50%);
+    align-items: center;
+    top: 276px;
+    right: 50%;
+    translate: calc(-50% + 516px);
     padding: 8px;
-    background-color: #11131677;
+    background-color: #111316dd;
     border: 1px solid #ffffff14;
-    border-radius: 5px;
+    border-radius: 8px;
 }
 </style>

@@ -23,14 +23,16 @@ const { handlePrint } = useVueToPrint({
                 <ul id="info-list">
                     <li>Zaal</li>
                     <li>Tijd van aanvang</li>
+                    <li>Tijd van pauze</li>
                     <li>Tijd van aftiteling</li>
                     <li>Titel</li>
                     <li>PLF's, specials en taal</li>
                     <li>Leeftijdsclassificatie</li>
                 </ul>
                 <p>
-                    Ook kunnen de tijd van de pauze, start hoofdfilm, einde voorstelling en de volgende aanvangstijd van
-                    dezelfde zaal worden weergegeven.
+                    Er kunnen ook meer tijden worden weergegeven, zoals start hoofdfilm, einde voorstelling en de
+                    volgende aanvangstijd van
+                    dezelfde zaal.
                     <br><br>
                     Naast deze basisinformatie bevat de tijdenlijst ook een aantal annotaties:
                 </p>
@@ -61,11 +63,8 @@ const { handlePrint } = useVueToPrint({
                                 <div class="table-row">23:55:15 <span>+8</span></div>
                             </div>
                         </div>
-                        <span><b>Post-credits-scène</b>: bij films waarbij bezoekers vaak langer blijven zitten (zoals
-                            bij
-                            een
-                            post-credits-scène), kan de duur van de aftiteling worden
-                            weergegeven.</span>
+                        <span><b>Trage uitloop</b>: bij films waarbij bezoekers vaak langer blijven zitten (zoals bij een
+                            post-credits-scène), kan de duur van de aftiteling worden weergegeven.</span>
                     </li>
                     <li>
                         <div inert class="sample" id="plf-overlap">
@@ -127,7 +126,7 @@ const { handlePrint } = useVueToPrint({
                         <span><b>Sluitzalen</b>: worden aangeduid met een maan-pictogram.</span>
                     </li>
                 </ul>
-                <small>*Als een film is gemarkeerd met een post-credits-scène, dan worden de berekeningen voor de tijd
+                <small>*Als een film is aangeduid met een trage uitloop, dan worden de berekeningen voor de tijd
                     tussen uitlopen daar ook op aangepast.</small>
             </div>
             <br>

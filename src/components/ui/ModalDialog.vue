@@ -61,7 +61,7 @@ onUnmounted(() => {
     color: #fff;
     padding: 16px 20px;
     border-radius: 10px;
-    max-width: min(var(--modal-max-width, 650px), 95vw);
+    max-width: min(var(--modal-max-width, 650px), calc(100vw - 32px));
     width: 100%;
     max-height: min(var(--modal-max-height, 95svh), 95svh);
 

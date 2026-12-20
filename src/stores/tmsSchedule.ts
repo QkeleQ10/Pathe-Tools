@@ -13,7 +13,7 @@ interface TmsScheduleJson {
 
 export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
     const filmInfoStore = useFilmInfoStore();
-    const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time', false);
+    const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time1', true);
 
     const table = ref<Show[]>([]);
     const metadata = ref<FileMetadata | {}>({});

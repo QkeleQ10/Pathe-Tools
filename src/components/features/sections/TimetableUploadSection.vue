@@ -39,7 +39,7 @@ watch(store, () => hideFileTypeNotice.value = false, { deep: true });
                 </p>
                 <template #buttons>
                     <InvokableModalDialog dialog-class="timetable-shows-dialog"
-                        :dialog-style="{ '--modal-max-width': '1200px' }">
+                        :dialog-style="{ '--modal-max-width': '1500px' }">
                         <template #button-content>
                             <Icon>view_timeline</Icon> Voorstellingen
                         </template>

@@ -20,7 +20,7 @@ provide('userHasInteracted', userHasInteracted);
 const aboutOpen = ref(false);
 const settingsOpen = ref(false);
 
-const dismissedNotification = useStorage('dismissedNotification20260818', false);
+const dismissedNotification = useStorage('dismissedNotification20261220', false);
 
 function openExternalLink(url: string) {
     window.open(url, '_blank');
@@ -99,12 +99,18 @@ function openExternalLink(url: string) {
     <Transition>
         <ModalDialog v-if="!dismissedNotification" @dismiss="dismissedNotification = true">
             <p>
-                Sinds de nieuwe RosettaBrige-update worden pauzes niet ingeladen in de tijdenlijst en de omroepen.
+                Beste collega,<br>
                 <br>
-                Ook is er tijdelijk geen manier om aan te duiden of een film een post-credits-scène heeft.
-                <br><br>
-                Een oplossing is in de maak!
+                Ik ben aan het experimenteren met een oplossing voor de pauzetijden! Je zult ze weer zien verschijnen op
+                de tijdenlijst en ik roep ze ook weer om.<br>
+                <br>
+                <b>Het kan voorkomen dat de tijden niet helemaal kloppen.</b><br>
+                Merk je dat er iets niet klopt? Laat het me even weten.
             </p>
+            <Button class="tertiary" title="E-mail" @click="openExternalLink('mailto:quinten@althues.nl')">
+                <Icon>mail</Icon>
+                quinten@althues.nl
+            </Button>
         </ModalDialog>
     </Transition>
 

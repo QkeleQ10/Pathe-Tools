@@ -13,7 +13,7 @@ const dialogActive = ref(false);
 
 const defaultIntermissionDuration = useStorage('default-intermission-duration', 12) // duration of intermissions in minutes
 const specialIntermissionDuration = useStorage('special-intermission-duration', 20) // duration of intermissions in minutes
-const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time', false)
+const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time1', true)
 
 function exportSettings(): void {
     const data: Record<string, any> = {};

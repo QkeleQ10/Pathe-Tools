@@ -31,7 +31,7 @@ const rowHeightMultiplier = useStorage('schedule-row-height-multiplier', 1);
 
 const defaultIntermissionDuration = useStorage('default-intermission-duration', 12) // duration of intermissions in minutes
 const specialIntermissionDuration = useStorage('special-intermission-duration', 20) // duration of intermissions in minutes
-const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time', false)
+const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time1', true)
 
 </script>
 
@@ -120,7 +120,7 @@ const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time',
                         Uitlopen met veel tijd ertussen worden niet gemarkeerd.
                     </span>
                     <br>
-                    Als een voorstelling een post-credits-scène heeft, dan wordt de tijd 'Einde voorstelling'
+                    Als een voorstelling een trage uitloop heeft, dan wordt de tijd 'Einde voorstelling'
                     gebruikt
                     voor het berekenen van de tijd tot de volgende uitloop.
                 </small>
@@ -164,7 +164,7 @@ const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time',
                     <template #label>Tijd tussen aftiteling en einde voorstelling tonen</template>
                     <template #input>
                         <option :value="0">Nooit tonen</option>
-                        <option :value="1">Alleen bij post-credits-scènes</option>
+                        <option :value="1">Alleen bij trage uitloop</option>
                         <option :value="2">Altijd tonen</option>
                     </template>
                 </InputGroup>
