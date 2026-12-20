@@ -13,7 +13,7 @@ const active = defineModel<boolean>('active', {
 
 <template>
     <slot name="invoker">
-        <Button :class="buttonClass || 'secondary full left'" @click="active = true">
+        <Button :class="buttonClass || 'secondary full'" @click="active = true">
             <slot name="button-content">
                 Dialog
             </slot>

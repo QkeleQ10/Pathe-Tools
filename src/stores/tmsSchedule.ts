@@ -68,7 +68,8 @@ export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
                 scheduledTime: obj.scheduledTime && new Date(obj.scheduledTime),
                 showTime: obj.showTime && new Date(obj.showTime),
                 mainShowTime: obj.mainShowTime && new Date(obj.mainShowTime),
-                intermissionTime: null,
+                intermissionTime: obj.intermissionTime ? new Date(obj.intermissionTime) : null,
+                intermissionEndTime: obj.intermissionEndTime ? new Date(obj.intermissionEndTime) : null,
                 creditsTime: obj.creditsTime && new Date(obj.creditsTime),
                 endTime: obj.endTime && new Date(obj.endTime)
             }
@@ -94,7 +95,6 @@ export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
             if (useSupabaseIntermissionTime.value && filmInfo.intermissionTimeMs !== null) {
                 // TODO: Currently opt-in during testing phase!
                 // TODO: Verify what intermissionTimeMs is relative to.
-                if (!show.mainShowTime) throw new Error(`Missing mainShowTime for CPL ${show.feature}`);
                 intermissionTime = new Date(show.mainShowTime.getTime() + filmInfo.intermissionTimeMs);
             }
 
@@ -143,8 +143,9 @@ export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
                         auditoriumNumber: auditoriumToNumber(obj.AUDITORIUM),
                         scheduledTime: timeStringToDate(obj.SCHEDULED_TIME),
                         showTime: timeStringToDate(obj.SHOW_TIME),
-                        mainShowTime: timeStringToDate(obj.FEATURE_TIME) ?? undefined,
+                        mainShowTime: timeStringToDate(obj.FEATURE_TIME),
                         intermissionTime: null,
+                        intermissionEndTime: null,
                         creditsTime: timeStringToDate(obj.CREDITS_TIME) || timeStringToDate(obj.END_TIME),
                         endTime: timeStringToDate(obj.END_TIME),
                         duration: obj.DURATION,
@@ -293,6 +294,8 @@ export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
             scheduledTime: show.scheduledTime && shiftDate(show.scheduledTime),
             showTime: show.showTime && shiftDate(show.showTime),
             mainShowTime: show.mainShowTime && shiftDate(show.mainShowTime),
+            intermissionTime: show.intermissionTime ? shiftDate(show.intermissionTime) : null,
+            intermissionEndTime: show.intermissionEndTime ? shiftDate(show.intermissionEndTime) : null,
             creditsTime: show.creditsTime && shiftDate(show.creditsTime),
             endTime: show.endTime && shiftDate(show.endTime)
         };

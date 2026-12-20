@@ -91,10 +91,11 @@ watchEffect((onCleanup) => {
                 </div>
             </div>
 
-            <template v-if="announcement instanceof TmsAnnouncement && 1">
-                <!--this &&1 helps with syntax highlighting issues-->
+            <template v-if="announcement instanceof TmsAnnouncement">
                 <div>
-                    <Icon class="divider-icon">link</Icon>
+                    <Icon class="divider-icon" :class="{ overridden: announcement.isOverridden }">
+                        {{ announcement.isOverridden ? 'link_off' : 'link' }}
+                    </Icon>
                     <img src="@/assets/partners/rosettaBridge.png"
                         style="width: 18px; height: 18px; border-radius: 4px;">
                 </div>
@@ -108,9 +109,11 @@ watchEffect((onCleanup) => {
                 </div>
             </template>
 
-            <template v-else-if="announcement instanceof TheAnyThingAnnouncement && 1">
+            <template v-else-if="announcement instanceof TheAnyThingAnnouncement">
                 <div class="divider">
-                    <Icon class="divider-icon">link</Icon>
+                    <Icon class="divider-icon" :class="{ overridden: announcement.isOverridden }">
+                        {{ announcement.isOverridden ? 'link_off' : 'link' }}
+                    </Icon>
                     <img src="@/assets/partners/theAnyThing.png" style="width: 18px; height: 18px; border-radius: 4px;">
                 </div>
 
@@ -124,7 +127,7 @@ watchEffect((onCleanup) => {
             </template>
 
             <template v-else>
-                <Icon class="divider divider-icon">link_off</Icon>
+                <Icon class="divider divider-icon" :class="{ overridden: announcement.isOverridden }">link_off</Icon>
 
                 <div class="film" style="flex: 40% 1 1;">
                     Handmatig toegevoegd
@@ -202,6 +205,10 @@ watchEffect((onCleanup) => {
         grid-area: divider;
 
         color: #aaa;
+    }
+
+    .divider-icon.overridden {
+        color: #ff6b6b;
     }
 
     .film {

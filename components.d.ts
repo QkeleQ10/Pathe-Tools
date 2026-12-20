@@ -36,5 +36,6 @@ declare module 'vue' {
     StatusBox: typeof import('./src/components/ui/StatusBox.vue')['default']
     Tab: typeof import('./src/components/ui/Tab.vue')['default']
     Tabs: typeof import('./src/components/ui/Tabs.vue')['default']
+    Waterfall: typeof import('./src/components/ui/Waterfall.vue')['default']
   }
 }

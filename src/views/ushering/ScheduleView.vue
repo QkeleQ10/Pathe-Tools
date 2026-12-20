@@ -40,7 +40,7 @@ const pages = computed<UsherShow[][]>(() => {
     let arr = store.table?.map((show: Show, i: number) => {
         const overlapWithPLF = plfRows.some(plf =>
             (show.creditsTime || show.endTime).getTime() - plf.scheduledTime.getTime() >= plfTimeBefore.value * -60000 &&
-            (show.creditsTime || show.endTime).getTime() - (plf.mainShowTime?.getTime() ?? (plf.showTime.getTime() + 900000)) <= 0
+            (show.creditsTime || show.endTime).getTime() - plf.mainShowTime.getTime() <= 0
         )
         const nextShow = store.table.slice(i + 1).find(s => s.auditorium === show.auditorium)
         return {
@@ -191,7 +191,7 @@ const { isOverDropZone } = useDropZone(main, {
 
                     <Settings @open-column-editor="columnEditorOpen = true" />
 
-                    <InvokableModalDialog>
+                    <InvokableModalDialog :button-class="'secondary full left'">
                         <template #button-content>
                             <Icon>help</Icon> Handleiding
                         </template>

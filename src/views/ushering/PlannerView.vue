@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, inject, useTemplateRef, Ref } from 'vue'
+import { computed, inject, ref, useTemplateRef, Ref } from 'vue'
 import { useStorage, useDropZone } from '@vueuse/core'
 import { format } from 'date-fns';
 import { nl } from 'date-fns/locale';
@@ -10,21 +10,21 @@ import { usePosScheduleStore } from '@/stores/posSchedule';
 
 import TimetableUploadSection from '@features/sections/TimetableUploadSection.vue';
 import PosScheduleUploadSection from '@/components/features/sections/PosScheduleUploadSection.vue';
-import Waterfall from '@/components/features/ushering/planner/Waterfall.vue';
+import ShowsWaterfall from '@/components/features/sections/ShowsWaterfall.vue';
+import Waterfall from '@/components/ui/Waterfall.vue';
 import ShowsTable from '@/components/features/ushering/planner/ShowsTable.vue';
 
 type ShowWithSeats = Show & { seatsSold: number; seatsTotal: number; occupancy: number };
+type AdmitsOverride = Pick<ShowWithSeats, 'seatsSold' | 'seatsTotal'>;
 
 const tmsScheduleStore = useTmsScheduleStore();
 const posScheduleStore = usePosScheduleStore();
 
 const internetTime = inject<Ref<Date>>('internetTime');
 
-const isHovering = ref<boolean>(false);
-const hoverPos = ref<number>(0);
-
 const colourHueTitle = useStorage('planner-colour-hue-title', false);
 const colourSaturationOccupancy = useStorage('planner-colour-saturation-occupancy', false);
+const admitsOverrides = ref<Record<string, AdmitsOverride>>({});
 
 const showsWithSeats = computed((): ShowWithSeats[] => {
     return tmsScheduleStore.table.map((show: UsherShow) => {
@@ -33,8 +33,9 @@ const showsWithSeats = computed((): ShowWithSeats[] => {
             && s._attributes?.time === format(show.scheduledTime, 'yyyyMMdd HHmm')
         );
 
-        const seatsSold = posShow ? Number(posShow._attributes.seatsSold) : 0;
-        const seatsTotal = posShow ? Number(posShow._attributes.seatsTotal) : 0;
+        const override = admitsOverrides.value[getAdmitsKey(show)];
+        const seatsSold = override?.seatsSold ?? (posShow ? Number(posShow._attributes.seatsSold) : 0);
+        const seatsTotal = override?.seatsTotal ?? (posShow ? Number(posShow._attributes.seatsTotal) : 0);
         const occupancy = seatsTotal > 0 ? seatsSold / seatsTotal : 0;
 
         return {
@@ -44,14 +45,6 @@ const showsWithSeats = computed((): ShowWithSeats[] => {
             occupancy
         };
     });
-});
-
-const auditoriums = computed(() => {
-    return [...new Set(showsWithSeats.value.map((show: ShowWithSeats) => show.auditorium).filter(Boolean))].sort((a, b) => ("" + a).localeCompare(b, undefined, { numeric: true }));
-});
-
-const showTitles = computed(() => {
-    return [...new Set(showsWithSeats.value.map((show: ShowWithSeats) => show.title).filter(Boolean))].sort((a, b) => ("" + a).localeCompare(b, undefined, { numeric: true }));
 });
 
 const rangeStart = computed(() => {
@@ -68,8 +61,19 @@ const rangeEnd = computed(() => {
     return rangeEnd;
 });
 
+const waterfallMinimumWidth = computed(() => {
+    const durationHours = (rangeEnd.value.getTime() - rangeStart.value.getTime()) / 3600000;
+    const showCountsByAuditorium = new Map<string, number>();
+    for (const show of showsWithSeats.value) {
+        const auditorium = show.auditorium || 'Geen zaal';
+        showCountsByAuditorium.set(auditorium, (showCountsByAuditorium.get(auditorium) ?? 0) + 1);
+    }
+    const maximumShowCount = Math.max(1, ...showCountsByAuditorium.values());
+    return Math.ceil(Math.max(900, durationHours * 90, maximumShowCount * 140));
+});
+
 function normalise(value: number, min: number, max: number): number {
-    return (value - min) / (max - min);
+    return max === min ? 0 : (value - min) / (max - min);
 }
 
 function normaliseDate(date: Date, minDate: Date = rangeStart.value, maxDate: Date = rangeEnd.value): number {
@@ -87,11 +91,9 @@ const { isOverDropZone } = useDropZone(useTemplateRef('main'), {
 })
 
 const titleHueMap = computed(() => {
-    const map = new Map<string, number>();
-    showTitles.value.forEach((title, index) => {
-        map.set(title, (360 / showTitles.value.length) * index);
-    });
-    return map;
+    const titles = [...new Set(showsWithSeats.value.map(show => show.title).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    return new Map(titles.map((title, index) => [title, (360 / titles.length) * index]));
 });
 
 function getTitleHue(title: string): number {
@@ -117,6 +119,22 @@ const showsWithIntermission = computed(() =>
 const showsWith4dx = computed(() =>
     showsWithSeats.value.filter(show => show.tags.includes('4DX'))
 );
+
+function getAdmitsKey(show: Show): string {
+    return `${show.feature}|${show.auditorium}|${show.scheduledTime.getTime()}`;
+}
+
+function updateAdmits(show: ShowWithSeats, field: keyof AdmitsOverride, value: string) {
+    const parsedValue = Number(value);
+    if (!Number.isFinite(parsedValue) || parsedValue < 0) return;
+
+    const key = getAdmitsKey(show);
+    const current = admitsOverrides.value[key] ?? {
+        seatsSold: show.seatsSold,
+        seatsTotal: show.seatsTotal,
+    };
+    admitsOverrides.value[key] = { ...current, [field]: parsedValue };
+}
 </script>
 
 <template>
@@ -124,18 +142,14 @@ const showsWith4dx = computed(() =>
         <div class="layout">
 
             <main>
-                <h1>Planner
-                    <span v-if="isHovering && internetTime" style="float:right;">
-                        {{ format(new Date(rangeStart.getTime() + hoverPos * (rangeEnd.getTime() -
-                            rangeStart.getTime())), 'HH:mm', { locale: nl }) }}
-                    </span>
-                </h1>
+                <h1>Planner</h1>
                 <p id="upload-hint" v-if="!showsWithSeats.length">Upload eerst een bestand.</p>
 
                 <div class="planner-section">
                     <h3>Werkdruk</h3>
-                    <Waterfall class="black" :now="normaliseDate(internetTime)" v-model:is-hovering="isHovering"
-                        v-model:hover-pos="hoverPos" title="Ushering">
+                    <div class="planner-waterfall-scroll">
+                    <div class="planner-waterfall-rows" :style="{ minWidth: `${waterfallMinimumWidth}px` }">
+                        <Waterfall class="black" title="Ushering">
                         <template v-for="show in showsWithSeats" :key="show.playlist + show.scheduledTime">
                             <div class="exit-workload" :style="{
                                 left: (normaliseDate(show.creditsTime) * 100) + '%',
@@ -159,7 +173,7 @@ const showsWith4dx = computed(() =>
                         <template v-for="show in showsWith4dx" :key="show.playlist + show.scheduledTime">
                             <div class="plf-workload" :style="{
                                 left: (normaliseDate(new Date(show.scheduledTime.getTime() - 900000)) * 100) + '%',
-                                width: (normaliseDate(show.mainShowTime || new Date(show.scheduledTime.getTime() + 900000)) - normaliseDate(new Date(show.scheduledTime.getTime() - 900000))) * 100 + '%',
+                                width: (normaliseDate(show.mainShowTime) - normaliseDate(new Date(show.scheduledTime.getTime() - 900000))) * 100 + '%',
                                 '--hue': colourHueTitle ? getTitleHue(show.title) : 80,
                                 '--chroma': colourSaturationOccupancy ? getOccupancyChroma(show.occupancy) : 50,
                                 '--admits': show.occupancy,
@@ -168,8 +182,7 @@ const showsWith4dx = computed(() =>
                         </template>
                     </Waterfall>
 
-                    <Waterfall class="black" :now="normaliseDate(internetTime)" v-model:is-hovering="isHovering"
-                        v-model:hover-pos="hoverPos" title="Portier en F&B">
+                        <Waterfall class="black" title="Portier en F&B">
                         <template v-for="show in showsWithSeats" :key="show.playlist + show.scheduledTime">
                             <div class="enter-workload" :style="{
                                 left: (normaliseDate(new Date(show.scheduledTime.getTime() - 1200000)) * 100) + '%',
@@ -182,8 +195,7 @@ const showsWith4dx = computed(() =>
                         </template>
                     </Waterfall>
 
-                    <Waterfall class="black" :now="normaliseDate(internetTime)" v-model:is-hovering="isHovering"
-                        v-model:hover-pos="hoverPos" title="Totaal">
+                        <Waterfall class="black" title="Totaal">
                         <template v-for="show in showsWithSeats" :key="show.playlist + show.scheduledTime">
                             <div class="exit-workload" :style="{
                                 left: (normaliseDate(show.creditsTime) * 100) + '%',
@@ -217,42 +229,39 @@ const showsWith4dx = computed(() =>
                         <template v-for="show in showsWith4dx" :key="show.playlist + show.scheduledTime">
                             <div class="plf-workload" :style="{
                                 left: (normaliseDate(new Date(show.scheduledTime.getTime() - 900000)) * 100) + '%',
-                                width: (normaliseDate(show.mainShowTime || new Date(show.scheduledTime.getTime() + 900000)) - normaliseDate(new Date(show.scheduledTime.getTime() - 900000))) * 100 + '%',
+                                width: (normaliseDate(show.mainShowTime) - normaliseDate(new Date(show.scheduledTime.getTime() - 900000))) * 100 + '%',
                                 '--hue': colourHueTitle ? getTitleHue(show.title) : 80,
                                 '--chroma': colourSaturationOccupancy ? getOccupancyChroma(show.occupancy) : 50,
                                 '--admits': show.occupancy,
                             }">
                             </div>
                         </template>
-                    </Waterfall>
+                        </Waterfall>
+                    </div>
+                    </div>
                 </div>
 
                 <div class="planner-section">
                     <h3>Zalen</h3>
-                    <template v-for="auditorium in auditoriums" :key="auditorium">
-                        <Waterfall :now="normaliseDate(internetTime)" v-model:is-hovering="isHovering"
-                            v-model:hover-pos="hoverPos" :title="auditorium">
-                            <template v-for="show in showsWithSeats.filter(s => s.auditorium === auditorium)"
-                                :key="show.playlist + show.scheduledTime">
-                                <div class="show" :style="{
-                                    left: (normaliseDate(show.scheduledTime) * 100) + '%',
-                                    width: (normaliseDate(show.endTime) - normaliseDate(show.scheduledTime)) * 100 + '%',
-                                    '--hue': colourHueTitle ? getTitleHue(show.title) : 80,
-                                    '--chroma': colourSaturationOccupancy ? getOccupancyChroma(show.occupancy) : 50,
-                                }">
-                                    <span>{{ show.playlist }}</span>
-                                    <br>
-                                    <span class="time">
-                                        {{ format(show.scheduledTime, 'HH:mm', { locale: nl }) }} - {{
-                                            format(show.endTime, 'HH:mm', { locale: nl }) }}
-                                    </span>
-                                    <span class="admits">
-                                        {{ show.seatsSold }}/{{ show.seatsTotal }}
-                                    </span>
-                                </div>
-                            </template>
-                        </Waterfall>
-                    </template>
+                    <ShowsWaterfall
+                        :shows="showsWithSeats"
+                        :color-by-title="colourHueTitle"
+                        :color-by-occupancy="colourSaturationOccupancy"
+                        :selectable="false">
+                        <template #show="{ show }">
+                            <strong class="show-title">{{ show.title || show.playlist }}</strong>
+                            <span class="show-time">
+                                {{ format(show.scheduledTime, 'HH:mm', { locale: nl }) }}–{{ format(show.endTime, 'HH:mm', { locale: nl }) }}
+                            </span>
+                            <span class="admits">
+                                <input type="number" min="0" step="1" :value="show.seatsSold"
+                                    :aria-label="`${show.title}: toegelaten bezoekers`"
+                                    @input="updateAdmits(show, 'seatsSold', ($event.target as HTMLInputElement).value)" />
+                                /
+                                {{ show.seatsTotal }}
+                            </span>
+                        </template>
+                    </ShowsWaterfall>
                 </div>
             </main>
 
@@ -310,46 +319,22 @@ const showsWith4dx = computed(() =>
     }
 }
 
+.planner-waterfall-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
+.planner-waterfall-rows {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid #ffffff1a;
+    border-radius: 6px;
+    background-color: #111316;
+}
+
 .waterfall {
-    .show {
-        position: absolute;
-        background-color: hsl(var(--hue) 50% 30%);
-        background-color: lch(50 var(--chroma) var(--hue));
-        color: white;
-        padding: 2px 5px;
-        border-radius: 3px;
-        font-size: 12px;
-        overflow: hidden;
-        white-space: nowrap;
-        box-sizing: border-box;
-        height: calc(100% - 8px);
-
-        &>span.time {
-            opacity: 0.75;
-
-            &>span {
-                min-width: 20px;
-                text-align: end;
-            }
-        }
-
-        &>span.admits {
-            position: absolute;
-            bottom: 2px;
-            right: 5px;
-            text-align: right;
-            opacity: 0.75;
-
-            input[type=number]::-webkit-inner-spin-button,
-            input[type=number]::-webkit-outer-spin-button {
-                -webkit-appearance: none;
-                -moz-appearance: none;
-                appearance: none;
-                margin: 0;
-            }
-        }
-    }
-
     .enter-workload {
         position: absolute;
         background-color: hsl(var(--hue) 50% 30%);
@@ -425,6 +410,33 @@ const showsWith4dx = computed(() =>
         transform-origin: top;
 
         opacity: min(calc(var(--admits) + 0.15), 1);
+    }
+}
+
+.planner-section :deep(.shows-waterfall .show .admits) {
+    position: absolute;
+    right: 5px;
+    bottom: 2px;
+    z-index: 1;
+    text-align: right;
+    opacity: 0.85;
+
+    input[type=number] {
+        width: 3.2em;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: right;
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        margin: 0;
     }
 }
 </style>

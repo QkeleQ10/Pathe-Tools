@@ -18,8 +18,9 @@ export type Show = {
     auditoriumNumber: number | null;
     scheduledTime: Date;
     showTime: Date;
-    mainShowTime?: Date;
+    mainShowTime: Date;
     intermissionTime: Date | null;
+    intermissionEndTime: Date | null;
     creditsTime: Date;
     endTime: Date;
     duration: string;

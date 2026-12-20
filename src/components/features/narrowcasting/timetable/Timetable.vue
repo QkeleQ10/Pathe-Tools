@@ -9,7 +9,6 @@ import { format } from 'date-fns';
 
 import Settings from '@/components/features/narrowcasting/timetable/Settings.vue';
 import StatusBox from '@/components/ui/StatusBox.vue';
-import ShowsEditor from '@/components/features/narrowcasting/timetable/ShowsEditor.vue';
 
 const FORMAT_REGEX = /~[CB]\d;|~[FNRI];/g;
 
@@ -571,7 +570,7 @@ let intervalId: ReturnType<typeof setInterval> | null = null;
 let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
 onMounted(refresh);
-store.$subscribe(refresh);
+store.$subscribe(refresh, { deep: true });
 
 async function refresh() {
 
@@ -595,14 +594,15 @@ async function refresh() {
                 endTime: show.endTime,
                 hasIntermission: show.hasIntermission,
                 intermissionTime: show.intermissionTime ?? null,
-                intermissionEndTime: show.hasIntermission && show.intermissionTime
+                intermissionEndTime: show.intermissionEndTime
+                    ?? (show.hasIntermission && show.intermissionTime
                     ? new Date(
                         show.intermissionTime.getTime()
                         + (show.playlist.includes('FILM+')
                             ? specialIntermissionDuration.value
                             : defaultIntermissionDuration.value) * 60000
                     )
-                    : null,
+                    : null),
             }
         });
 
@@ -763,15 +763,6 @@ function formatStatus(i: number) {
     <Teleport defer to="#timetable-settings-tp-target">
 
         <div class="flex" style="flex-direction: column;">
-
-            <InvokableModalDialog dialog-class="timetable-shows-dialog">
-                <template #button-content>
-                    <Icon>list</Icon> Voorstellingen bewerken
-                </template>
-                <template #dialog-content>
-                    <ShowsEditor :shows="shows" />
-                </template>
-            </InvokableModalDialog>
 
             <Settings @load-walk-ins="refresh">
                 <template #connection>

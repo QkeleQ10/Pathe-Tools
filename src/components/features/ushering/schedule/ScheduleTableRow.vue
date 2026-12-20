@@ -76,7 +76,7 @@ const plfIcons: Record<PLF, any> = {
                             : '' }}
                     </span>
                     <span class="preshow-duration" contenteditable v-if="
-                        (show.scheduledTime && show.mainShowTime) &&
+                        show.scheduledTime &&
                         ((displayPreshowDuration === 1 && show.plfs.some(plf => plfTypes[plf])) ||
                             displayPreshowDuration === 2)">
                         +{{ Math.round((show.mainShowTime.getTime() - show.scheduledTime.getTime()) /

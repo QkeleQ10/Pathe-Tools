@@ -58,6 +58,8 @@ function showStarted(show: ShowWithSeats, now: Date): boolean {
     border-collapse: collapse;
     width: 100%;
     border: 1px solid #383838;
+    /* border-right: none; */
+    mask-image: linear-gradient(to right, black 80%, transparent);
 
     thead tr {
         background-color: #383838;
@@ -83,7 +85,6 @@ function showStarted(show: ShowWithSeats, now: Date): boolean {
             white-space: nowrap;
             overflow: hidden;
             max-width: 65px;
-            mask-image: linear-gradient(to right, black 70%, transparent);
         }
     }
 

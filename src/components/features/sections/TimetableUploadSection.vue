@@ -3,6 +3,7 @@ import { ref, watch } from 'vue';
 import { format } from 'date-fns';
 import { nl } from 'date-fns/locale';
 import { useTmsScheduleStore } from '@/stores/tmsSchedule';
+import ShowsEditor from '@/components/features/sections/ShowsEditor.vue';
 
 const store = useTmsScheduleStore();
 
@@ -20,9 +21,10 @@ watch(store, () => hideFileTypeNotice.value = false, { deep: true });
                 <p v-if="'name' in store.metadata" style="margin: 0; flex-grow: 1;"
                     :title="[`Bestandsnaam: ${store.metadata.name}`, `Gewijzigd op: ${format(store.metadata.lastModified, 'PPpp', { locale: nl })}`, `Geüpload op: ${format(store.metadata.uploadedDate, 'PPpp', { locale: nl })}`].join('\n')">
                     <span v-if="store.metadata.flags.includes('times-only')">{{ store.metadata.name }}</span>
-                    <span v-else>
+                    <span v-else-if="store.table.length">
                         Tijdenlijst van {{ format(store.table[0].scheduledTime, 'PPPP', { locale: nl }) }}
                     </span>
+                    <span v-else>{{ store.metadata.name }}</span>
                     <br>
                     <small>
                         Bevat {{ store.table.length }} voorstellingen
@@ -36,6 +38,15 @@ watch(store, () => hideFileTypeNotice.value = false, { deep: true });
                         door hem hierheen te slepen.</small>
                 </p>
                 <template #buttons>
+                    <InvokableModalDialog dialog-class="timetable-shows-dialog"
+                        :dialog-style="{ '--modal-max-width': '1200px' }">
+                        <template #button-content>
+                            <Icon>view_timeline</Icon> Voorstellingen
+                        </template>
+                        <template #dialog-content>
+                            <ShowsEditor />
+                        </template>
+                    </InvokableModalDialog>
                     <slot name="buttons"></slot>
                 </template>
             </FileUploadBlock>
