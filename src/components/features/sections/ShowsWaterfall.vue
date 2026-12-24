@@ -11,14 +11,17 @@ const props = withDefaults(defineProps<{
     colorByTitle?: boolean;
     colorByOccupancy?: boolean;
     selectable?: boolean;
+    contextMenuEnabled?: boolean;
 }>(), {
     colorByTitle: true,
     colorByOccupancy: false,
     selectable: true,
+    contextMenuEnabled: false,
 });
 
-defineEmits<{
+const emit = defineEmits<{
     select: [show: T];
+    contextmenu: [show: T, event: MouseEvent];
 }>();
 
 defineSlots<{
@@ -105,6 +108,14 @@ function stopHovering() {
     isHovering.value = false;
 }
 
+function handleShowContextMenu(show: T, event: MouseEvent) {
+    if (!props.contextMenuEnabled) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    emit('contextmenu', show, event);
+}
+
 const nowPosition = computed(() => Math.max(0, Math.min(1, normaliseDate(internetTime.value))));
 
 function getTitleHue(title: string): number {
@@ -179,9 +190,10 @@ function getIntermissionStyle(show: T): { left: string; width: string } | null {
                         :tabindex="selectable ? 0 : undefined"
                         :title="`${show.title} · ${format(show.scheduledTime, 'HH:mm')}–${format(show.endTime, 'HH:mm')}`"
                         :style="getShowStyle(show)"
+                        @contextmenu="handleShowContextMenu(show, $event)"
                         @click="selectable && $emit('select', show)">
                         <slot name="show" :show="show">
-                            <span class="show-title">{{ show.title || 'Geen titel' }}</span>
+                            <span class="show-title">{{ show.playlist || 'Onbekend' }}</span>
                             <span class="show-time">{{ format(show.scheduledTime, 'HH:mm', { locale: nl }) }}–{{ format(show.endTime, 'HH:mm', { locale: nl }) }}</span>
                         </slot>
                         <span v-if="getIntermissionStyle(show)" class="intermission-line"
@@ -201,7 +213,7 @@ function getIntermissionStyle(show: T): { left: string; width: string } | null {
 .waterfall-scroll {
     max-width: 100%;
     overflow-x: auto;
-    padding: 2px 4px 10px;
+    /* padding: 2px 4px 10px; */
 }
 
 .marker-label-rail {

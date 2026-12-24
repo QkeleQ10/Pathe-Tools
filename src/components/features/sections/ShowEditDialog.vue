@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { inject, ref, Ref } from 'vue';
+import { h, inject, ref, Ref } from 'vue';
 import { useStorage } from '@vueuse/core';
 import { Show } from '@/scripts/types';
 import { getAuditoriumNumber } from '@/scripts/auditoriums';
+import { useTmsScheduleStore } from '@/stores/tmsSchedule';
+import { showDialog } from '@/scripts/dialogManager';
+import Button from '@/components/ui/Button.vue';
+import FilmEditDialog from '@/components/features/sections/FilmEditDialog.vue';
+import AuditoriumEditDialog from '@/components/features/sections/AuditoriumEditDialog.vue';
+
+const store = useTmsScheduleStore();
 
 const props = defineProps<{
     show: Show;
@@ -10,7 +17,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    save: [show: Show];
+    save: [];
     remove: [];
     dismiss: [];
 }>();
@@ -19,6 +26,8 @@ const internetTime = inject<Ref<Date>>('internetTime', ref(new Date()));
 const defaultIntermissionDuration = useStorage('default-intermission-duration', 12);
 const specialIntermissionDuration = useStorage('special-intermission-duration', 20);
 const draft = ref(cloneShow(props.show));
+const filmEditDialogVisible = ref(false);
+const auditoriumEditDialogVisible = ref(false);
 
 function getIntermissionEndTime(start: Date) {
     const duration = draft.value.playlist.includes('FILM+')
@@ -110,7 +119,65 @@ function updateAuditorium(value: string) {
 }
 
 function save() {
-    emit('save', cloneShow(draft.value));
+    const updatedShow = cloneShow(draft.value);
+
+    if (props.isNew) {
+        store.table.push(updatedShow);
+        emit('save');
+        return;
+    }
+
+    const original = store.table.find(candidate => candidate === props.show);
+    if (!original) {
+        alert('Voorstelling niet meer gevonden. De bewerking is niet opgeslagen.');
+        emit('dismiss');
+        return;
+    }
+
+    const previousTitle = original.title;
+    const otherShowsWithTitle = store.table.filter(candidate =>
+        candidate !== original && candidate.title === previousTitle
+    );
+
+    if (updatedShow.title !== previousTitle && otherShowsWithTitle.length > 0) {
+        let confirmationDialog: ReturnType<typeof showDialog>;
+        confirmationDialog = showDialog([
+            h('h3', 'Andere voorstellingen hernoemen?'),
+            h('p', `Er zijn nog ${otherShowsWithTitle.length} andere voorstellingen met de titel "${previousTitle}". Wil je deze ook hernoemen naar "${updatedShow.title}"?`),
+            h('div', { class: 'show-edit-actions' }, [
+                h(Button, {
+                    class: 'primary',
+                    onClick: () => {
+                        confirmationDialog.destroy();
+                        applyShowChanges(updatedShow, original, otherShowsWithTitle, true);
+                    },
+                }, () => 'Alle hernoemen'),
+                h(Button, {
+                    class: 'secondary',
+                    onClick: () => {
+                        confirmationDialog.destroy();
+                        applyShowChanges(updatedShow, original, otherShowsWithTitle, false);
+                    },
+                }, () => 'Alleen deze hernoemen'),
+            ]),
+        ]);
+        return;
+    }
+
+    applyShowChanges(updatedShow, original, otherShowsWithTitle, false);
+}
+
+function applyShowChanges(
+    updatedShow: Show,
+    original: Show,
+    otherShowsWithTitle: Show[],
+    applyTitleToOthers: boolean,
+) {
+    Object.assign(original, updatedShow);
+    if (applyTitleToOthers) {
+        otherShowsWithTitle.forEach(candidate => candidate.title = updatedShow.title);
+    }
+    emit('save');
 }
 </script>
 
@@ -119,6 +186,7 @@ function save() {
         <Transition>
             <ModalDialog @dismiss="$emit('dismiss')">
                 <h3>Voorstelling bewerken</h3>
+                <p style="margin-top: -16px;">{{ show.playlist }}</p>
 
                 <div class="edit-show-form">
                     <div>
@@ -135,6 +203,10 @@ function save() {
                                 id="show-edit-auditorium" :model-value="draft.auditorium"
                                 @update:model-value="updateAuditorium">
                             </Input>
+                            <Button v-if="draft.auditorium" class="tertiary" style="margin-top: 6px;"
+                                @click="auditoriumEditDialogVisible = true">
+                                Zaalaanduiding bewerken
+                            </Button>
                         </div>
                         <div>
                             <div class="label">Aanvang</div>
@@ -201,7 +273,11 @@ function save() {
                                     style="width: 100%;">
                                 </InputDate>
                             </div>
-                            <!-- <p style="grid-column: 1 / -1;">Klopt de pauzetijd niet? </p> -->
+                            <p v-show="draft.hasIntermission" style="grid-column: 1 / -1;">Klopt de pauzetijd niet?
+                                <Button class="tertiary" @click="filmEditDialogVisible = true">
+                                    Filmgegevens bewerken
+                                </Button>.
+                            </p>
                         </div>
                     </div>
 
@@ -217,9 +293,12 @@ function save() {
             </ModalDialog>
         </Transition>
     </Teleport>
+    <FilmEditDialog v-if="filmEditDialogVisible && draft" :show="draft" @dismiss="filmEditDialogVisible = false" />
+    <AuditoriumEditDialog v-if="auditoriumEditDialogVisible" :auditorium="draft.auditorium"
+        @dismiss="auditoriumEditDialogVisible = false" />
 </template>
 
-<style>
+<style scoped>
 .edit-show-form {
     display: flex;
     flex-direction: column;

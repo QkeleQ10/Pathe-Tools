@@ -24,7 +24,7 @@ const { width } = useElementSize(useTemplateRef('ghostRef'));
         <slot></slot>
 
         <!-- Hidden span to measure text width -->
-        <span ref="ghostRef" class="ghost-span">{{ model }}</span>
+        <span ref="ghostRef" class="ghost-span">{{ model || $attrs.placeholder || '' }}</span>
     </div>
 </template>
 

@@ -124,19 +124,18 @@ function addRule() {
 
                     <em class="label">Trigger</em>
                     <div class="dialog-section-container timing-input">
-                        <span style="position: relative;">
+                        <div style="position: relative;">
                             <Input type="number" :id="rule.id + 'triggerPreponeMinutes'"
                                 v-model="rule.trigger.preponeMinutes" style="width: 75px;" />
                             <span class="unit"
                                 style="position: absolute; left: 48px; top: 12px; opacity: .5; font-size: 12px;">min.</span>
-                            vóór
-                            <Select :id="rule.id + 'triggerProperty'" v-model="rule.trigger.property"
-                                style="width: 200px;">
-                                <option v-for="(value, key) in properties" :key="key" :value="key">
-                                    {{ value }}
-                                </option>
-                            </Select>
-                        </span>
+                        </div>
+                        vóór
+                        <Select :id="rule.id + 'triggerProperty'" v-model="rule.trigger.property" style="width: 200px;">
+                            <option v-for="(value, key) in properties" :key="key" :value="key">
+                                {{ value }}
+                            </option>
+                        </Select>
                     </div>
 
                     <em class="label">Omroepinhoud</em>
@@ -147,15 +146,16 @@ function addRule() {
                             Bewerken
                         </Button>
                     </div>
-                    <AnnouncementBuilder v-if="showAnnouncementBuilder" v-model="rule.segments"
-                        :auditorium-known="true" @dismiss="showAnnouncementBuilder = false" />
+                    <AnnouncementBuilder v-if="showAnnouncementBuilder" v-model="rule.segments" :auditorium-known="true"
+                        :show-actions="false" @dismiss="showAnnouncementBuilder = false" />
 
                     <em class="label">Voorwaarden</em>
                     <div class="dialog-section-container">
                         <InputCheckbox :identifier="rule.id + 'plfOnly'" v-model="rule.filter.plfOnly">
                             Alleen 4DX-voorstellingen
                         </InputCheckbox>
-                        <InputCheckbox :identifier="rule.id + 'withIntermissionOnly'" v-model="rule.filter.withIntermissionOnly">
+                        <InputCheckbox :identifier="rule.id + 'withIntermissionOnly'"
+                            v-model="rule.filter.withIntermissionOnly">
                             Alleen voorstellingen met pauze
                         </InputCheckbox>
                         <InputCheckbox :identifier="rule.id + 'lastShowOnly'" v-model="rule.filter.lastShowOnly">
@@ -232,7 +232,8 @@ function addRule() {
     .timing-input {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: start;
+        gap: 12px;
     }
 
     .actions {

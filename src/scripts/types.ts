@@ -29,6 +29,7 @@ export type Show = {
 };
 
 export type UsherShow = Show & {
+    sourceShow?: Show;
     overlapWithPLF?: boolean;
     nextStartTime?: Date;
     timeToNextUsherout?: number;

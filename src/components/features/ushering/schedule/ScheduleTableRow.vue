@@ -5,6 +5,9 @@ import { format } from 'date-fns';
 import { PLF, UsherShow } from '@/scripts/types.ts';
 import { getDefaultScheduleAuditoriumName } from '@/scripts/auditoriums.ts';
 import { colTypes } from './ColsBuilder.vue';
+import ShowEditDialog from '@/components/features/sections/ShowEditDialog.vue';
+import FilmEditDialog from '@/components/features/sections/FilmEditDialog.vue';
+import AuditoriumEditDialog from '@/components/features/sections/AuditoriumEditDialog.vue';
 
 import Icon4dx from '@/assets/symbols/Icon4dx.vue';
 import IconImax from '@/assets/symbols/IconImax.vue';
@@ -37,12 +40,30 @@ const contextMenuVisible = ref(false);
 const contextMenuX = ref(0);
 const contextMenuY = ref(0);
 const printRow = ref(true);
+const showEditDialogVisible = ref(false);
+const filmEditDialogVisible = ref(false);
+const auditoriumEditDialogVisible = ref(false);
 
 function displayContextMenu(event: MouseEvent) {
     event.preventDefault();
     contextMenuX.value = event.clientX;
     contextMenuY.value = event.clientY;
     contextMenuVisible.value = true;
+}
+
+function openShowEditDialog() {
+    contextMenuVisible.value = false;
+    showEditDialogVisible.value = true;
+}
+
+function openFilmEditDialog() {
+    contextMenuVisible.value = false;
+    filmEditDialogVisible.value = true;
+}
+
+function openAuditoriumEditDialog() {
+    contextMenuVisible.value = false;
+    auditoriumEditDialogVisible.value = true;
 }
 
 const plfIcons: Record<PLF, any> = {
@@ -147,11 +168,28 @@ const plfIcons: Record<PLF, any> = {
         <ContextMenu v-if="contextMenuVisible" class="dark" @click-outside="contextMenuVisible = false"
             :x="contextMenuX" :y="contextMenuY">
             <button @click="printRow = !printRow; contextMenuVisible = false">
-                <div class="check" :class="{ 'empty': printRow }"></div>
-                Voorstelling verwijderen uit lijst
+                <!-- <div class="check" :class="{ 'empty': printRow }"></div> -->
+                Deze regel verbergen
+            </button>
+            <hr>
+            <button @click="openShowEditDialog">
+                Voorstelling bewerken
+            </button>
+            <button @click="openFilmEditDialog">
+                Filmgegevens bewerken
+            </button>
+            <button v-if="show.auditorium" @click="openAuditoriumEditDialog">
+                Zaalaanduiding bewerken
             </button>
         </ContextMenu>
     </Transition>
+
+    <ShowEditDialog v-if="showEditDialogVisible" :show="show.sourceShow ?? show" :is-new="false"
+        @save="showEditDialogVisible = false" @remove="printRow = false; showEditDialogVisible = false"
+        @dismiss="showEditDialogVisible = false" />
+    <FilmEditDialog v-if="filmEditDialogVisible" :show="show" @dismiss="filmEditDialogVisible = false" />
+    <AuditoriumEditDialog v-if="auditoriumEditDialogVisible" :auditorium="show.auditorium"
+        @dismiss="auditoriumEditDialogVisible = false" />
 </template>
 
 <style scoped>

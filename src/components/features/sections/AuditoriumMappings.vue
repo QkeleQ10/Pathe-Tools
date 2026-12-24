@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useStorage } from '@vueuse/core';
-import { useTmsScheduleStore } from '@/stores/tmsSchedule';
 import { getSoundName } from '@/scripts/voices';
 import { getDefaultAnnouncerSound, getDefaultScheduleAuditoriumName, getDefaultTimetableAuditoriumName } from '@/scripts/auditoriums';
-import SpriteSelector from '../ushering/announcer/SpriteSelector.vue';
+import { useTmsScheduleStore } from '@/stores/tmsSchedule';
+import AuditoriumEditDialog from './AuditoriumEditDialog.vue';
 
 const props = defineProps<{
     preview?: {
@@ -35,45 +35,6 @@ const auditoriums = computed(() => (
 
 const dialogOpen = ref(false);
 const dKey = ref('');
-
-const selectedScheduleName = computed({
-    get: () => dKey.value
-        ? (scheduleAuditoriumMappings.value?.[dKey.value] ?? getDefaultScheduleAuditoriumName(dKey.value))
-        : '',
-    set: (value: string) => {
-        if (!dKey.value) return;
-        scheduleAuditoriumMappings.value = {
-            ...scheduleAuditoriumMappings.value,
-            [dKey.value]: value
-        }
-    }
-});
-
-const selectedTimetableName = computed({
-    get: () => dKey.value
-        ? (timetableAuditoriumMappings.value?.[dKey.value] ?? getDefaultTimetableAuditoriumName(dKey.value))
-        : '',
-    set: (value: string) => {
-        if (!dKey.value) return;
-        timetableAuditoriumMappings.value = {
-            ...timetableAuditoriumMappings.value,
-            [dKey.value]: value
-        }
-    }
-});
-
-const selectedAnnouncerSound = computed({
-    get: () => dKey.value
-        ? (announcerAuditoriumMappings.value?.[dKey.value] ?? getDefaultAnnouncerSound(dKey.value))
-        : '',
-    set: (value: string) => {
-        if (!dKey.value) return;
-        announcerAuditoriumMappings.value = {
-            ...announcerAuditoriumMappings.value,
-            [dKey.value]: value
-        }
-    }
-});
 </script>
 
 <template>
@@ -83,15 +44,15 @@ const selectedAnnouncerSound = computed({
                 <span>{{ key }}</span>
                 <small>
                     <Icon>print</Icon>
-                    {{ scheduleAuditoriumMappings[key] || getDefaultScheduleAuditoriumName(key) }}
+                    {{ scheduleAuditoriumMappings?.[key] || getDefaultScheduleAuditoriumName(key) }}
                 </small>
                 <small>
                     <Icon>voice_selection</Icon>
-                    {{ getSoundName(announcerAuditoriumMappings[key] || getDefaultAnnouncerSound(key)) }}
+                    {{ getSoundName(announcerAuditoriumMappings?.[key] || getDefaultAnnouncerSound(key)) }}
                 </small>
                 <small>
                     <Icon>signpost</Icon>
-                    {{ timetableAuditoriumMappings[key] || getDefaultTimetableAuditoriumName(key) }}
+                    {{ timetableAuditoriumMappings?.[key] || getDefaultTimetableAuditoriumName(key) }}
                 </small>
                 <div class="actions">
                     <Icon class="edit" @click="dKey = key; dialogOpen = true">
@@ -101,28 +62,14 @@ const selectedAnnouncerSound = computed({
             </li>
         </ul>
         <p v-if="!auditoriums.length">
-            Upload een TSV-bestand om zalen te bewerken.
+            Upload een TSV-bestand om zaalaanduidingen te bewerken.
         </p>
         <p v-else-if="!loadedAuditoriums.length">
-            Upload een TSV-bestand om alle zalen te bewerken.
+            Upload een TSV-bestand om alle zaalaanduidingen te bewerken.
         </p>
 
         <Transition>
-            <ModalDialog v-if="dialogOpen" @dismiss="dialogOpen = false">
-                <h3>Zaal bewerken <span style="font-weight: normal;">({{ dKey }})</span></h3>
-                <InputGroup type="text" id="internalName" v-model="selectedScheduleName"
-                    :placeholder="getDefaultScheduleAuditoriumName(dKey)">
-                    <template #label>Weergavenaam voor tijdenlijstje</template>
-                </InputGroup>
-                <br>
-                <span class="label">Geluidsfragment voor omroepen</span>
-                <SpriteSelector v-model="selectedAnnouncerSound" :placeholder="getDefaultAnnouncerSound(dKey)" />
-                <br>
-                <InputGroup type="text" id="shortName" v-model="selectedTimetableName"
-                    :placeholder="getDefaultTimetableAuditoriumName(dKey)">
-                    <template #label>Weergavenaam voor timetable</template>
-                </InputGroup>
-            </ModalDialog>
+            <AuditoriumEditDialog v-if="dialogOpen" :auditorium="dKey" @dismiss="dialogOpen = false" />
         </Transition>
     </div>
 </template>

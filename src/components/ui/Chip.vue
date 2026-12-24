@@ -1,12 +1,16 @@
 <template>
-    <div>
+    <div class="chip">
         <slot></slot>
     </div>
 </template>
 
 <style scoped>
 div {
+    flex: 0 0 max-content;
+
     display: flex;
+    width: max-content;
+    height: max-content;
     gap: 4px;
     align-items: center;
     background-color: #ffc10514;

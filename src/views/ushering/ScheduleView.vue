@@ -45,6 +45,7 @@ const pages = computed<UsherShow[][]>(() => {
         const nextShow = store.table.slice(i + 1).find(s => s.auditorium === show.auditorium)
         return {
             ...show,
+            sourceShow: show,
             overlapWithPLF,
             nearbyPLFs: [],
             timeToNextUsherout: store.table[i + 1]

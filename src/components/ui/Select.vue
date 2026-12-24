@@ -5,9 +5,7 @@ defineProps<{ type?: string }>();
 
 <template>
     <select v-model="model">
-        <button>
-            <component :is="'selectedcontent'" />
-        </button>
+        <!-- <selectedcontent></selectedcontent> -->
         <slot></slot>
     </select>
 </template>
@@ -26,22 +24,24 @@ select {
 
 select:focus-visible,
 select:open {
-    outline: 2px solid var(--yellow2);
+    outline: 1px solid #ffffff14;
 }
 
 select option {
-    height: 26px;
-    background-color: light-dark(#fff, #303030);
+    height: 32px;
+    background-color: transparent;
     color: light-dark(#000, #fff);
     font: 14px Heebo, arial, sans-serif;
+    border-radius: 6px;
 
     &:hover {
         background-color: light-dark(#f0f0f0, #505050);
     }
 
     &:checked {
-        background-color: var(--yellow2);
-        color: #000;
+        font-weight: 600;
+        outline: 2px solid var(--yellow2);
+        outline-offset: -2px;
     }
 
     &::checkmark {
@@ -64,57 +64,37 @@ select option {
         align-items: center;
     }
 
-    select>button {
-        display: flex;
-        flex: 1;
-        align-items: center;
-        min-width: 0;
-        height: 100%;
-        padding: 0;
-        border: 0;
-        appearance: none;
-        background: transparent;
-        color: inherit;
-        font: inherit;
-        text-align: start;
-    }
-
-    select>button>selectedcontent {
-        display: block;
-    }
-
     select::picker(select) {
         appearance: base-select;
 
         margin-block: 6px;
+        padding: 4px;
 
-        border: 1px solid var(--yellow2);
+        background-color: light-dark(#fff, #3a3a3a);
+        border: 1px solid #ffffff14;
         border-radius: 6px;
+        box-shadow: 2px 2px 8px 2px #00000070;
 
+        transform-origin: top;
+        animation: dropdownIn 150ms ease;
+    }
+}
+
+@keyframes dropdownIn {
+    0% {
         clip-path: inset(50% 0 0 0 round 6px);
         transform: translateY(-50%);
         opacity: 0;
-        transform-origin: top;
-        transition:
-            opacity 150ms ease-out,
-            clip-path 150ms ease-out,
-            transform 150ms ease-out,
-            display 150ms allow-discrete,
-            overlay 150ms allow-discrete;
     }
 
-    select:open::picker(select) {
+    99% {
         clip-path: inset(0 0 0 0 round 6px);
+    }
+
+    100% {
+        clip-path: none;
         transform: translateY(0);
         opacity: 1;
-    }
-
-    @starting-style {
-        select:open::picker(select) {
-            clip-path: inset(50% 0 0 0 round 6px);
-            transform: translateY(-50%);
-            opacity: 0;
-        }
     }
 }
 </style>

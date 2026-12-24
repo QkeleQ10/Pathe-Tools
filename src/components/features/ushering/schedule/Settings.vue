@@ -45,7 +45,7 @@ const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time1'
 
         <template #navigation>
             <SettingsCategoryButton category-id="general" label="Algemeen" icon="settings" />
-            <SettingsCategoryButton category-id="auditoriums" label="Zalen" icon="room_preferences" />
+            <SettingsCategoryButton category-id="auditoriums" label="Zaalaanduidingen" icon="room_preferences" />
             <SettingsCategoryButton category-id="table_edit" label="Indeling" icon="table_edit" />
             <SettingsCategoryButton category-id="annotations" label="Uitlopen" />
             <SettingsCategoryButton category-id="plf" label="PLF's" />
@@ -80,9 +80,9 @@ const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time1'
                 </InputSwitch>
             </SettingsSection>
 
-            <SettingsSection category-id="auditoriums" title="Zalen">
+            <SettingsSection category-id="auditoriums" title="Zaalaanduidingen">
                 <div>
-                    <span class="label">Weergave zalen</span>
+                    <span class="label">Zaalaanduidingen</span>
                     <AuditoriumMappings :preview="{ schedule: true }" />
                 </div>
             </SettingsSection>

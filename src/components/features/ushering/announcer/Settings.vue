@@ -67,7 +67,7 @@ const announceTheAnythingNextBooking = useStorage<'none' | 'time' | 'duration'>(
             <SettingsCategoryButton category-id="general" label="Algemeen" icon="settings" />
             <SettingsCategoryButton category-id="voice" label="Geluid" icon="voice_selection" />
             <SettingsCategoryButton category-id="sprites" label="Geluidsfragmenten" icon="audio_file" />
-            <SettingsCategoryButton category-id="auditoriums" label="Zalen" icon="room_preferences" />
+            <SettingsCategoryButton category-id="auditoriums" label="Zaalaanduidingen" icon="room_preferences" />
             <SettingsCategoryButton category-id="rules" label="Regels" icon="flowchart" />
             <SettingsCategoryButton category-id="theanything" label="TheAnyThing-regels">
                 <template #icon>
@@ -120,7 +120,7 @@ const announceTheAnythingNextBooking = useStorage<'none' | 'time' | 'duration'>(
                 <SpritePile v-model="dead" style="max-height: none;" no-select />
             </SettingsSection>
 
-            <SettingsSection category-id="auditoriums" title="Zalen">
+            <SettingsSection category-id="auditoriums" title="Zaalaanduidingen">
                 <div>
                     <span class="label">Geluidsfragmenten zalen</span>
                     <AuditoriumMappings :preview="{ announcer: true }" />

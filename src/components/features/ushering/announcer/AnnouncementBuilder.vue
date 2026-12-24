@@ -4,9 +4,10 @@ import { getSoundName } from '@/scripts/voices';
 import SpriteLibrary from './SpriteLibrary.vue';
 
 const segments = defineModel<{ spriteName: string; offset: number }[]>({ default: () => [] });
-const { auditoriumKnown = false, scheduleDisabled = false } = defineProps<{
+const { auditoriumKnown = false, scheduleDisabled = false, showActions = true } = defineProps<{
     auditoriumKnown?: boolean;
     scheduleDisabled?: boolean;
+    showActions?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -60,24 +61,26 @@ function addSprite(spriteName: string) {
             </div>
 
 
-            <hr>
+            <template v-if="showActions">
+                <hr>
 
-            <div class="builder-actions">
-                <Button class="primary" :disabled="scheduleDisabled" @click="emit('schedule')">
-                    <slot name="schedule-submit">
-                        <Icon>timer</Icon>
-                        Inplannen
-                    </slot>
-                </Button>
-                <Button class="secondary" :disabled="!segments.length" @click="emit('preview', segments)">
-                    <Icon>play_arrow</Icon>
-                    Nu afspelen
-                </Button>
-                <Button class="secondary" :disabled="!segments.length" @click="emit('download', segments)">
-                    <Icon>download</Icon>
-                    Downloaden
-                </Button>
-            </div>
+                <div class="builder-actions">
+                    <Button class="primary" :disabled="scheduleDisabled" @click="emit('schedule')">
+                        <slot name="schedule-submit">
+                            <Icon>timer</Icon>
+                            Inplannen
+                        </slot>
+                    </Button>
+                    <Button class="secondary" :disabled="!segments.length" @click="emit('preview', segments)">
+                        <Icon>play_arrow</Icon>
+                        Nu afspelen
+                    </Button>
+                    <Button class="secondary" :disabled="!segments.length" @click="emit('download', segments)">
+                        <Icon>download</Icon>
+                        Downloaden
+                    </Button>
+                </div>
+            </template>
 
         </ModalDialog>
     </Transition>

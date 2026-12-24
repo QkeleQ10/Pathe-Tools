@@ -22,13 +22,14 @@ watch(store, () => hideFileTypeNotice.value = false, { deep: true });
                     :title="[`Bestandsnaam: ${store.metadata.name}`, `Gewijzigd op: ${format(store.metadata.lastModified, 'PPpp', { locale: nl })}`, `Geüpload op: ${format(store.metadata.uploadedDate, 'PPpp', { locale: nl })}`].join('\n')">
                     <span v-if="store.metadata.flags.includes('times-only')">{{ store.metadata.name }}</span>
                     <span v-else-if="store.table.length">
-                        Tijdenlijst van {{ format(store.table[0].scheduledTime, 'PPPP', { locale: nl }) }}
+                        Programmering van {{ format(store.table[0].scheduledTime, 'PPPP', { locale: nl }) }}
                     </span>
                     <span v-else>{{ store.metadata.name }}</span>
                     <br>
                     <small>
-                        Bevat {{ store.table.length }} voorstellingen
-                        {{store.table.some(show => show.hasIntermission) ? 'met pauzes' : ''}}
+                        {{ store.table.length }} voorstellingen
+                        &bull;
+                        Gegevens van {{ format(store.metadata.lastModified, 'PPp', { locale: nl }) }}
                     </small>
                 </p>
                 <p v-else style="margin: 0; flex-grow: 1;">

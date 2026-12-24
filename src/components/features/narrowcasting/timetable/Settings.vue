@@ -83,7 +83,7 @@ function showFormattingInfo() {
         <template #navigation>
             <SettingsCategoryButton category-id="general" label="Algemeen" icon="settings" />
             <SettingsCategoryButton category-id="show-details" label="Voorstellingen" icon="list" />
-            <SettingsCategoryButton category-id="auditoriums" label="Zalen" icon="room_preferences" />
+            <SettingsCategoryButton category-id="auditoriums" label="Zaalaanduidingen" icon="room_preferences" />
             <SettingsCategoryButton category-id="display" label="Weergave" icon="display_settings" />
             <SettingsCategoryButton category-id="connection" label="Verbinding" icon="host" />
             <SettingsCategoryButton category-id="advanced" label="Geavanceerd" icon="build" />
@@ -169,9 +169,9 @@ function showFormattingInfo() {
 
             </SettingsSection>
 
-            <SettingsSection category-id="auditoriums" title="Zalen">
+            <SettingsSection category-id="auditoriums" title="Zaalaanduidingen">
                 <div>
-                    <span class="label">Weergave zalen</span>
+                    <span class="label">Zaalaanduidingen</span>
                     <AuditoriumMappings :preview="{ timetable: true }" />
                 </div>
             </SettingsSection>

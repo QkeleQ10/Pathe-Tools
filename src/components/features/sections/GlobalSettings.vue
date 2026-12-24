@@ -64,7 +64,7 @@ function clearSettings(): void {
 
         <template #navigation>
             <SettingsCategoryButton category-id="general" label="Algemeen" icon="settings" />
-            <SettingsCategoryButton category-id="auditoriums" label="Zalen" icon="room_preferences" />
+            <SettingsCategoryButton category-id="auditoriums" label="Zaalaanduidingen" icon="room_preferences" />
             <SettingsCategoryButton category-id="theanything" label="TheAnyThing" icon="room_preferences">
                 <template #icon>
                     <img src="@/assets/partners/theAnyThing.png"
@@ -94,7 +94,7 @@ function clearSettings(): void {
                 </InputSwitch>
             </SettingsSection>
 
-            <SettingsSection category-id="auditoriums" title="Zalen">
+            <SettingsSection category-id="auditoriums" title="Zaalaanduidingen">
                 <AuditoriumMappings :preview="{ schedule: true }" />
             </SettingsSection>
 

@@ -23,43 +23,69 @@ onClickOutside(target, (event: MouseEvent) => emit('click-outside', event));
 
 <style>
 .context-menu {
-    --background: #fff;
-    --background-hover: #f0f0f0;
-    --color: #000;
     position: fixed;
     min-width: 150px;
     min-height: 32px;
-    background: var(--background);
-    color: var(--color);
-    border: 1px solid #6d6e71;
-    border-radius: 5px;
-    box-shadow: 2px 2px 8px 2px #00000070;
-    overflow: hidden;
-    z-index: 1;
-}
 
-.context-menu.dark {
-    --background: #171717;
-    --background-hover: #292929;
-    --color: #fff;
+    padding: 4px;
+
+    background-color: light-dark(#fff, #303030);
+    color: light-dark(#000, #fff);
+    border: 1px solid #ffffff14;
+    border-radius: 6px;
+    box-shadow: 6px 6px 16px 2px #000000bb;
+
+    overflow: hidden;
+    z-index: 10;
+
+    animation: dropdownIn 150ms ease;
 }
 
 .context-menu>button {
     display: flex;
     align-items: center;
     justify-content: start;
+
     height: 32px;
     width: 100%;
-    padding-left: 12px;
-    padding-right: 12px;
-    cursor: pointer;
-    background-color: var(--background);
-    color: var(--color);
+    min-width: 250px;
+
+    padding: 8px 16px;
+
+    background-color: light-dark(#fff, #303030);
+    color: light-dark(#000, #fff);
     border: none;
-    font: 14px Arial, Helvetica, sans-serif;
+    border-radius: 6px;
+    font: 500 14px Heebo, arial, sans-serif;
+
+    cursor: pointer;
 }
 
 .context-menu>button:hover {
-    background-color: var(--background-hover);
+    background-color: light-dark(#f0f0f0, #505050);
+}
+
+.context-menu>hr {
+    margin-block: 4px;
+    border: none;
+    border-top: 1px solid #ffffff79;
+}
+
+@keyframes dropdownIn {
+    0% {
+        clip-path: inset(50% 0 0 0 round 6px);
+        transform: translateY(-50%);
+        opacity: 0;
+    }
+
+    99% {
+        clip-path: inset(0 0 0 0 round 6px);
+    }
+
+    100% {
+        clip-path: none;
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 </style>

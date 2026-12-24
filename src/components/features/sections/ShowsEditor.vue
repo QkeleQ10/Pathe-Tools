@@ -5,12 +5,19 @@ import { Show } from '@/scripts/types';
 import { useTmsScheduleStore } from '@/stores/tmsSchedule';
 import ShowsWaterfall from '@/components/features/sections/ShowsWaterfall.vue';
 import ShowEditDialog from '@/components/features/sections/ShowEditDialog.vue';
+import FilmEditDialog from '@/components/features/sections/FilmEditDialog.vue';
+import AuditoriumEditDialog from '@/components/features/sections/AuditoriumEditDialog.vue';
 
 const store = useTmsScheduleStore();
 
 const showBeingEdited = ref<Show | null>(null);
-const originalShow = ref<Show | null>(null);
+const showBeingFilmEdited = ref<Show | null>(null);
+const auditoriumBeingEdited = ref<string | null>(null);
+const showForFilmContextMenu = ref<Show | null>(null);
 const isNewShow = ref(false);
+const contextMenuVisible = ref(false);
+const contextMenuX = ref(0);
+const contextMenuY = ref(0);
 
 const internetTime = inject<Ref<Date>>('internetTime', ref(new Date()));
 const shows = computed(() => [...store.table].sort((a, b) => a.scheduledTime.getTime() - b.scheduledTime.getTime()));
@@ -32,24 +39,45 @@ function showFormattingInfo() {
 
 function closeEditDialog() {
     showBeingEdited.value = null;
-    originalShow.value = null;
     isNewShow.value = false;
 }
 
 function removeShow() {
-    if (!originalShow.value) return;
+    if (!showBeingEdited.value) return;
 
-    const index = store.table.indexOf(originalShow.value);
+    const index = store.table.indexOf(showBeingEdited.value);
     if (index >= 0) {
         store.table.splice(index, 1);
     }
     closeEditDialog();
 }
 
-function openEditDialog(show: Show) {
-    originalShow.value = show;
+function openShowEditDialog(show: Show) {
     isNewShow.value = false;
     showBeingEdited.value = show;
+}
+
+function openFilmContextMenu(show: Show, event: MouseEvent) {
+    contextMenuX.value = event.clientX;
+    contextMenuY.value = event.clientY;
+    showForFilmContextMenu.value = show;
+    contextMenuVisible.value = true;
+}
+
+function openFilmEditDialog() {
+    contextMenuVisible.value = false;
+    showBeingFilmEdited.value = showForFilmContextMenu.value;
+    showForFilmContextMenu.value = null;
+}
+
+function closeFilmEditDialog() {
+    showBeingFilmEdited.value = null;
+}
+
+function openAuditoriumEditDialog() {
+    contextMenuVisible.value = false;
+    auditoriumBeingEdited.value = showForFilmContextMenu.value?.auditorium ?? null;
+    showForFilmContextMenu.value = null;
 }
 
 function addShow() {
@@ -78,68 +106,55 @@ function addShow() {
         hasCreditsStinger: false,
     };
 
-    originalShow.value = null;
     isNewShow.value = true;
     showBeingEdited.value = newShow;
 }
 
-function saveShow(show: Show) {
-    if (isNewShow.value) {
-        store.table.push(show);
-        closeEditDialog();
-        return;
-    }
-
-    const original = originalShow.value;
-    if (!original) throw new Error('Cannot save a show without its original schedule entry.');
-
-    const index = store.table.indexOf(original);
-    if (index < 0) {
-        showDialog([
-            h('h3', 'Voorstelling niet meer gevonden'),
-            h('p', 'De tijdenlijst is ondertussen gewijzigd. De bewerking is niet opgeslagen.'),
-        ]);
-        closeEditDialog();
-        return;
-    }
-
-    const previousTitle = original.title;
-    const otherShowsWithTitle = store.table.filter(candidate =>
-        candidate !== original && candidate.title === previousTitle
-    );
-    const applyTitleToOthers =
-        show.title !== previousTitle
-        && otherShowsWithTitle.length > 0
-        && confirm(`Er zijn ${otherShowsWithTitle.length} andere voorstellingen met de titel "${previousTitle}". Wil je deze ook hernoemen naar "${show.title}"?`);
-
-    Object.assign(original, show);
-    if (applyTitleToOthers) {
-        otherShowsWithTitle.forEach(candidate => candidate.title = show.title);
-    }
-    closeEditDialog();
-}
 </script>
 
 <template>
     <div>
         <h3>Voorstellingen</h3>
 
-        <p v-if="shows.some(show => show.title.length > 35)">
-            <b>Let op:</b> enkele filmtitels zijn langer dan 35 tekens.
+        <p>
+            Rechtsklik op een voorstelling om gegevens te bewerken.
+            <template v-if="shows.some(show => show.title.length > 35)">
+                <br>
+                <b>Let op:</b> enkele filmtitels zijn langer dan 35 tekens.
+            </template>
         </p>
 
-        <ShowsWaterfall :shows="shows" @select="openEditDialog" />
+        <ShowsWaterfall :shows="shows" context-menu-enabled @select="openShowEditDialog"
+            @contextmenu="openFilmContextMenu" style="margin-top: -16px;" />
 
-        <ShowEditDialog v-if="showBeingEdited" :show="showBeingEdited" :is-new="isNewShow" @save="saveShow"
+        <ShowEditDialog v-if="showBeingEdited" :show="showBeingEdited" :is-new="isNewShow" @save="closeEditDialog"
             @remove="removeShow" @dismiss="closeEditDialog" />
+        <FilmEditDialog v-if="showBeingFilmEdited" :show="showBeingFilmEdited" @dismiss="closeFilmEditDialog" />
+        <AuditoriumEditDialog v-if="auditoriumBeingEdited" :auditorium="auditoriumBeingEdited"
+            @dismiss="auditoriumBeingEdited = null" />
+
+        <Transition>
+            <ContextMenu v-if="contextMenuVisible" class="dark" @click-outside="contextMenuVisible = false"
+                :x="contextMenuX" :y="contextMenuY">
+                <button v-if="showForFilmContextMenu" @click="openShowEditDialog(showForFilmContextMenu)">
+                    Voorstelling bewerken
+                </button>
+                <button @click="openFilmEditDialog">
+                    Filmgegevens bewerken
+                </button>
+                <button v-if="showForFilmContextMenu?.auditorium" @click="openAuditoriumEditDialog">
+                    Zaalaanduiding bewerken
+                </button>
+            </ContextMenu>
+        </Transition>
 
         <div class="flex buttons" style="gap:24px; margin-top: 16px;">
             <Button class="tertiary" @click="addShow">
                 <span>Voorstelling toevoegen</span>
             </Button>
-            <Button class="tertiary" @click="showFormattingInfo">
+            <!-- <Button class="tertiary" @click="showFormattingInfo">
                 Opmaak
-            </Button>
+            </Button> -->
         </div>
     </div>
 </template>
