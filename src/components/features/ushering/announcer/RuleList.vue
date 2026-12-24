@@ -46,12 +46,26 @@ const propertiesLong = {
     endTime: 'het einde van'
 }
 
+function formatPreponeTime(preponeMinutes: number): string {
+    const totalSeconds = Math.round(Math.abs(preponeMinutes) * 60);
+    if (totalSeconds === 0) return 'bij';
+
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    const duration = [
+        ...(minutes ? [`${minutes} min.`] : []),
+        ...(seconds ? [`${seconds} s`] : [])
+    ].join(' ');
+
+    return `${duration} ${preponeMinutes < 0 ? 'na' : 'vóór'}`;
+}
+
 function addRule() {
     const rule: AnnouncementRule = {
         id: Date.now().toString(),
-        enabled: true,
+        enabled: false,
         segments: [
-            { spriteName: 'attention', offset: 0 },
+            { spriteName: 'doorsopen', offset: 0 },
             { spriteName: 'auditorium#', offset: 0 }
         ],
         trigger: {
@@ -85,15 +99,7 @@ function addRule() {
             </InputSwitch>
 
             <small>
-                <template v-if="rule.trigger.preponeMinutes < 0">
-                    {{ -rule.trigger.preponeMinutes }} min. na
-                </template>
-                <template v-else-if="rule.trigger.preponeMinutes > 0">
-                    {{ rule.trigger.preponeMinutes }} min. vóór
-                </template>
-                <template v-else>
-                    bij
-                </template>
+                {{ formatPreponeTime(rule.trigger.preponeMinutes) }}
                 {{ propertiesLong[rule.trigger.property] }}
                 <template v-if="rule.filter.lastShowOnly">de laatste </template>
                 <template v-else-if="rule.filter.firstShowOnly">de eerste </template>
@@ -212,7 +218,7 @@ function addRule() {
 
     &:not(.active) {
 
-        .input :deep(.title) {
+        label.switch-input>:deep(.title) {
             opacity: 0.5;
         }
 

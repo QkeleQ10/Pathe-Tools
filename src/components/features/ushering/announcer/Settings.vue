@@ -6,11 +6,11 @@ import { defaultVoiceKey } from '@/scripts/voices';
 
 import RuleList from './RuleList.vue';
 import VoicesSelector from './VoicesSelector.vue';
-import { useTmsScheduleStore } from '@/stores/tmsSchedule';
+import { useTheAnyThingStore } from '@/stores/theAnyThing.ts';
 import SpritePile from './SpritePile.vue';
 import AuditoriumMappings from '../../sections/AuditoriumMappings.vue';
 
-const store = useTmsScheduleStore();
+const theAnyThingStore = useTheAnyThingStore();
 
 const dialogActive = ref(false);
 
@@ -66,10 +66,11 @@ const announceTheAnythingNextBooking = useStorage<'none' | 'time' | 'duration'>(
         <template #navigation>
             <SettingsCategoryButton category-id="general" label="Algemeen" icon="settings" />
             <SettingsCategoryButton category-id="voice" label="Geluid" icon="voice_selection" />
-            <SettingsCategoryButton category-id="sprites" label="Geluidsfragmenten" icon="audio_file" />
+            <!-- <SettingsCategoryButton category-id="sprites" label="Geluidsfragmenten" icon="audio_file" /> -->
             <SettingsCategoryButton category-id="auditoriums" label="Zaalaanduidingen" icon="room_preferences" />
             <SettingsCategoryButton category-id="rules" label="Regels" icon="flowchart" />
-            <SettingsCategoryButton category-id="theanything" label="TheAnyThing-regels">
+            <SettingsCategoryButton category-id="theanything" label="TheAnyThing-regels"
+                v-if="theAnyThingStore.theatreId.length > 0">
                 <template #icon>
                     <img src="@/assets/partners/theAnyThing.png"
                         style="width: 18px; height: 18px; border-radius: 4px;" />
@@ -116,9 +117,9 @@ const announceTheAnythingNextBooking = useStorage<'none' | 'time' | 'duration'>(
                 </InputGroup> -->
             </SettingsSection>
 
-            <SettingsSection category-id="sprites" title="Voorbeeld geluidsfragmenten">
+            <!-- <SettingsSection category-id="sprites" title="Voorbeeld geluidsfragmenten">
                 <SpritePile v-model="dead" style="max-height: none;" no-select />
-            </SettingsSection>
+            </SettingsSection> -->
 
             <SettingsSection category-id="auditoriums" title="Zaalaanduidingen">
                 <div>
@@ -138,7 +139,8 @@ const announceTheAnythingNextBooking = useStorage<'none' | 'time' | 'duration'>(
                 </div>
             </SettingsSection>
 
-            <SettingsSection category-id="theanything" title="TheAnyThing-regels">
+            <SettingsSection category-id="theanything" title="TheAnyThing-regels"
+                v-if="theAnyThingStore.theatreId.length > 0">
                 <!-- <InputSwitch v-model="announceTheAnythingStart" identifier="announce-the-anything-start"
                     @change="emit('scheduleAnnouncements')">
                     Begin boeking omroepen</InputSwitch> -->
