@@ -114,7 +114,7 @@ function openExternalLink(url: string) {
         </ModalDialog>
     </Transition>
 
-    <GlobalSettings v-model:active="settingsOpen" />
+    <GlobalSettings v-if="settingsOpen" v-model:active="settingsOpen" />
 </template>
 
 <style>

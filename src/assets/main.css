@@ -224,6 +224,14 @@ em.label {
     margin-bottom: 8px;
 }
 
+.section {
+    padding: 16px;
+    margin-top: 6px;
+    margin-bottom: 16px;
+    border-radius: 6px;
+    background-color: #ffffff0d;
+}
+
 .link {
     text-decoration: underline;
     cursor: pointer;

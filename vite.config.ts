@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import vueDevTools from 'vite-plugin-vue-devtools';
 import Components from 'unplugin-vue-components/vite';
-import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
+// import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
 
 export default defineConfig({
     base: '/Pathe-Tools/',
@@ -14,11 +14,11 @@ export default defineConfig({
             dirs: ['src/components/ui'],
             dts: true
         }),
-        ViteImageOptimizer({
-            webp: {
-                lossless: false,
-            }
-        }),
+        // ViteImageOptimizer({
+        //     webp: {
+        //         lossless: false,
+        //     }
+        // }),
     ],
     resolve: {
         alias: {

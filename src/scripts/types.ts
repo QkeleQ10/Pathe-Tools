@@ -4,7 +4,7 @@ export type FileMetadata = {
     size: number;
     lastModified: number;
     uploadedDate: number;
-    flags?: string[];
+    flags: string[];
 };
 
 export type Show = {

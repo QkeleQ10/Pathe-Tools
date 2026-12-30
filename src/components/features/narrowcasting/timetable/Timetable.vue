@@ -164,7 +164,7 @@ const isCinemaOperating = computed(() => {
 });
 
 // whether it's between 01:00 and 09:00 (exclusive)
-const isautoBlackoutoutTime = computed(() => {
+const isNight = computed(() => {
     const hours = internetTime.value.getHours();
     return hours >= 1 && hours < 9;
 });
@@ -376,7 +376,7 @@ function fillEmptyLinesWithShows(displayLines: DisplayLine[], now?: Date): Displ
 
 function generatePacket(displayLines: DisplayLine[] = fillEmptyLinesWithShows(currentConfiguration.value), shiftBeta: boolean = false): qmln.Packet {
     if (
-        autoBlackout.value && !isCinemaOperating.value && isautoBlackoutoutTime.value
+        autoBlackout.value && !isCinemaOperating.value && isNight.value
     ) {
         return new qmln.Packet(
             undefined,
@@ -585,7 +585,7 @@ async function refresh() {
                 i,
                 title: cleanedTitle,
                 tags: {
-                    age: (show.featureRating === '16' || show.featureRating === '18') ? [`(${show.featureRating}+)`] : [],
+                    age: (show.featureRating === '16' || show.featureRating === '18') ? [`${show.featureRating}+`] : [],
                     plf: show.tags.filter(e => ['3D', '4DX', 'IMAX', 'SCREENX', 'ATMOS', 'DOLBY', 'ROOFTOP'].includes(e)),
                     language: show.tags.filter(e => ['(NL)', '(OV)'].includes(e)),
                 },
@@ -742,7 +742,7 @@ function formatStatus(i: number) {
                 </template>
             </div>
             <div id="matrix-display" :class="{
-                blackout: autoBlackout && !showsSoon.length && isautoBlackoutoutTime
+                blackout: autoBlackout && !isCinemaOperating && isNight
             }">
                 <span id="matrix-display-title">Pathé Timetable</span>
                 <pre class="matrix-clock">{{ format(internetTime, 'HH:mm') }}</pre>

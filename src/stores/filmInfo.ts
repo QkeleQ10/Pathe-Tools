@@ -44,8 +44,8 @@ function normalizeCpl(cpl: string): string {
   return cpl.trim().toUpperCase();
 }
 
-function getCplPrefix(cpl: string): string {
-  return normalizeCpl(cpl).split('_')[0];
+export function getCplPrefix(cpl: string): string {
+  return normalizeCpl(cpl).split('_')[0].replace('-IMX', '');
 }
 
 export const useFilmInfoStore = defineStore('filmInfo', () => {
@@ -140,7 +140,7 @@ export const useFilmInfoStore = defineStore('filmInfo', () => {
       .sort((a, b) =>
         Date.parse(b.updatedAt) - Date.parse(a.updatedAt)
         || (a.cpl < b.cpl ? -1 : a.cpl > b.cpl ? 1 : 0),
-    )[0];
+      )[0];
   }
 
   return { records, status, error, loadFilmInfo, getFilmInfo };

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { Show } from '@/scripts/types';
-import { FilmInfo, useFilmInfoStore } from '@/stores/filmInfo';
+import { FilmInfo, getCplPrefix, useFilmInfoStore } from '@/stores/filmInfo';
 import { format } from 'date-fns';
 import { nl } from 'date-fns/locale';
 
@@ -21,10 +21,10 @@ const loading = ref(true);
 const loadError = ref<string | null>(null);
 
 const relatedFilmInfos = computed(() => {
-    const showPrefix = props.show.feature.trim().toUpperCase().split('_')[0];
+    const showPrefix = getCplPrefix(props.show.feature);
 
     return filmInfos.value
-        .filter(filmInfo => filmInfo.cpl.trim().toUpperCase().split('_')[0] === showPrefix)
+        .filter(filmInfo => getCplPrefix(filmInfo.cpl) === showPrefix)
         .sort((a, b) => {
             const aIsExactMatch = a.cpl === props.show.feature;
             const bIsExactMatch = b.cpl === props.show.feature;
@@ -103,10 +103,6 @@ function formatMilliseconds(ms: number): string {
                 <h3>Filmgegevens bewerken</h3>
                 <p style="margin-top: -16px;">{{ show.title }}</p>
 
-                <p>
-                    Er wordt gewerkt aan deze functionaliteit! Je kunt nog niet opslaan.
-                </p>
-
                 <p v-if="loading">Filmgegevens laden…</p>
                 <p v-else-if="loadError" role="alert">
                     Filmgegevens konden niet worden geladen: {{ loadError }}
@@ -114,16 +110,14 @@ function formatMilliseconds(ms: number): string {
                 <template v-else>
 
                     <div class="film-info-list">
-                        <div v-if="draft && show.feature" class="film-info-entry primary">
-                            <div class="flex">
-                                <code>{{ draft.cpl }}</code>
-                                <Chip>Deze CPL</Chip>
-                            </div>
+
+                        <em class="label">Deze CPL</em>
+                        <div class="section" v-if="draft">
+                            <h4><code>{{ draft.cpl }}</code></h4>
                             <small v-if="hasExactMatch">
                                 Bijgewerkt op {{ format(draft.updatedAt, 'PPPp', { locale: nl }) }}
                             </small>
                             <small v-else>Er is nog niets ingediend voor deze CPL</small>
-
                             <div class="cols2">
                                 <div>
                                     <InputGroup type="text" id="film-intermission-time" inputmode="numeric"
@@ -133,8 +127,8 @@ function formatMilliseconds(ms: number): string {
                                         <span class="unit">vanaf start hoofdfilm</span>
                                     </InputGroup>
                                     <!-- <small v-if="draft.intermissionTimeMs !== null">
-                                        {{ draft.intermissionTimeMs }} ms
-                                    </small> -->
+                                            {{ draft.intermissionTimeMs }} ms
+                                        </small> -->
                                 </div>
                                 <div>
                                     <div class="label">Trage uitloop</div>
@@ -149,42 +143,54 @@ function formatMilliseconds(ms: number): string {
                                     </small>
                                 </div>
                             </div>
-
                             <div class="film-edit-actions">
                                 <Button class="primary" disabled>
                                     <Icon>save</Icon> Opslaan
                                 </Button>
                             </div>
+                            <p>
+                                Er wordt gewerkt aan deze functionaliteit! Je kunt nog niet opslaan.
+                            </p>
                         </div>
 
-                        <div v-for="filmInfo in otherFilmInfos" :key="filmInfo.cpl" class="film-info-entry">
-                            <div class="flex">
-                                <code>{{ filmInfo.cpl }}</code>
-                            </div>
-                            <small>Bijgewerkt op {{ format(filmInfo.updatedAt, 'PPPp', { locale: nl }) }}</small>
 
-                            <div class="cols2">
-                                <div>
-                                    <div class="label">Pauzetijd</div>
-                                    <template v-if="filmInfo.intermissionTimeMs !== null">
+                        <template v-if="otherFilmInfos.length">
+                            <em class="label">Andere CPL's</em>
+                            <div class="section">
+                                <p v-if="!hasExactMatch">Dit zijn gegevens van andere CPL's van dezelfde film.<br>
+                                    Omdat er geen gegevens zijn ingediend voor de CPL van de gekozen voorstelling,
+                                    worden de best beschikbare gegevens gebruikt (bovenste in deze lijst).</p>
+                                <p v-else>Dit zijn gegevens van andere CPL's van dezelfde film. Deze wordt
+                                    gebruikt als er geen gegevens zijn voor de CPL van deze voorstelling.</p>
+                                <div v-for="filmInfo in otherFilmInfos" :key="filmInfo.cpl" class="film-info-entry">
+                                    <h4><code>{{ filmInfo.cpl }}</code></h4>
+                                    <small>Bijgewerkt op
+                                        {{ format(filmInfo.updatedAt, 'PPPp', { locale: nl }) }}</small>
+                                    <div class="cols2">
                                         <div>
-                                            {{ formatMilliseconds(filmInfo.intermissionTimeMs) }} vanaf start hoofdfilm
-                                            <!-- <small>({{ filmInfo.intermissionTimeMs }} ms)</small> -->
+                                            <div class="label">Pauzetijd</div>
+                                            <template v-if="filmInfo.intermissionTimeMs !== null">
+                                                <div>
+                                                    {{ formatMilliseconds(filmInfo.intermissionTimeMs) }} vanaf start
+                                                    hoofdfilm
+                                                    <!-- <small>({{ filmInfo.intermissionTimeMs }} ms)</small> -->
+                                                </div>
+                                            </template>
+                                            <template v-else>
+                                                <div>Onbekend</div>
+                                            </template>
                                         </div>
-                                    </template>
-                                    <template v-else>
-                                        <div>Onbekend</div>
-                                    </template>
-                                </div>
-                                <div>
-                                    <div class="label">Trage uitloop</div>
-                                    <div>{{ filmInfo.hasCreditsStinger === null ? 'Onbekend' :
-                                        filmInfo.hasCreditsStinger
-                                            ?
-                                            'Ja' : 'Nee' }}</div>
+                                        <div>
+                                            <div class="label">Trage uitloop</div>
+                                            <div>{{ filmInfo.hasCreditsStinger === null ? 'Onbekend' :
+                                                filmInfo.hasCreditsStinger
+                                                    ?
+                                                    'Ja' : 'Nee' }}</div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        </template>
 
                     </div>
                 </template>
@@ -194,32 +200,29 @@ function formatMilliseconds(ms: number): string {
 </template>
 
 <style scoped>
-.film-info-entry {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    border: 1px solid #ffffff14;
+.section {
+    padding: 16px;
+    margin-top: 6px;
+    margin-bottom: 16px;
     border-radius: 6px;
-    padding: 12px 16px;
-    margin-block: 12px;
+    background-color: #ffffff0d;
+}
 
-    &.primary {
-        border: none;
-        background-color: #ffffff0d;
-    }
+h4 {
+    font-size: 14px;
+    word-break: break-all;
+    text-wrap: balance;
+    margin: 0;
+}
 
-    .flex code {
-        word-break: break-all;
-    }
+small {
+    color: #808080;
+}
 
-    .chip {
-        display: inline-flex;
-        float: right;
-    }
-
-    small {
-        opacity: .5;
-    }
+.film-info-entry {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #ffffff14;
 }
 
 .cols2 {

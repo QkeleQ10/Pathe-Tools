@@ -1,16 +1,40 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { format } from 'date-fns';
+import { format, intervalToDuration } from 'date-fns';
 import { nl } from 'date-fns/locale';
 import { useTmsScheduleStore } from '@/stores/tmsSchedule';
 import ShowsEditor from '@/components/features/sections/ShowsEditor.vue';
 
 const store = useTmsScheduleStore();
 
-const showOptions = ref<boolean>(false);
-const hideFileTypeNotice = ref<boolean>(false);
+const showFileTypeNotification = ref(false),
+    showDateNotification = ref(false),
+    showDataAgeNotification = ref(false);
 
-watch(store, () => hideFileTypeNotice.value = false, { deep: true });
+watch(store, () => {
+    if (store.metadata && (
+        store.metadata.type.includes('csv') ||
+        store.metadata.flags.includes('times-only')
+    ))
+        showFileTypeNotification.value = true
+
+    else if (store.metadata && (Date.now() - store.table[0].scheduledTime.getTime() > 8 * 60 * 60 * 1000)) // first show started more than 8 hours ago
+        showDateNotification.value = true
+
+    else if (store.metadata && (Date.now() - store.metadata.lastModified > 8 * 60 * 60 * 1000)) // file modified more than 8 hours ago
+        showDataAgeNotification.value = true
+
+}, { deep: true });
+
+function formatAge(date: Date | number) {
+    const duration = intervalToDuration({ start: date, end: Date.now() });
+
+    for (const [key, value] of Object.entries(duration)) {
+        if (value > 0) {
+            return `${value} ${{ years: "jaar", months: "maanden", days: "dagen", hours: "uur", minutes: "minuten", seconds: "seconden" }[key]}`;
+        }
+    }
+}
 </script>
 
 <template>
@@ -18,7 +42,7 @@ watch(store, () => hideFileTypeNotice.value = false, { deep: true });
         <div class="section-content">
             <FileUploadBlock @files-uploaded="store.filesUploaded" accept="text/csv,.csv,text/tsv,.tsv"
                 :highlight="!store.table.length">
-                <p v-if="'name' in store.metadata" style="margin: 0; flex-grow: 1;"
+                <p v-if="store.metadata" style="margin: 0; flex-grow: 1;"
                     :title="[`Bestandsnaam: ${store.metadata.name}`, `Gewijzigd op: ${format(store.metadata.lastModified, 'PPpp', { locale: nl })}`, `Geüpload op: ${format(store.metadata.uploadedDate, 'PPpp', { locale: nl })}`].join('\n')">
                     <span v-if="store.metadata.flags.includes('times-only')">{{ store.metadata.name }}</span>
                     <span v-else-if="store.table.length">
@@ -54,9 +78,7 @@ watch(store, () => hideFileTypeNotice.value = false, { deep: true });
         </div>
 
         <Transition>
-            <ModalDialog
-                v-if="(('type' in store.metadata && store.metadata.type.includes('csv')) || ('flags' in store.metadata && store.metadata.flags.includes('times-only'))) && !hideFileTypeNotice"
-                @dismiss="hideFileTypeNotice = true">
+            <ModalDialog v-if="showFileTypeNotification && store.metadata" @dismiss="showFileTypeNotification = false">
                 <h3>Opmerking</h3>
                 <p id="file-upload-notice">
                     Je hebt een <span v-if="store.metadata.type.includes('csv')"><b>CSV</b>-</span>bestand
@@ -74,6 +96,28 @@ watch(store, () => hideFileTypeNotice.value = false, { deep: true });
                         <em>TSV</em> in plaats van <i>CSV</i>.
                     </span>
                     Dankjewel!
+                </p>
+            </ModalDialog>
+        </Transition>
+        <Transition>
+            <ModalDialog v-if="showDateNotification" @dismiss="showDateNotification = false">
+                <h3>Voorstellingen in het verleden</h3>
+                <p id="file-upload-notice">
+                    Het geüploade bestand bevat voorstellingen van
+                    {{ format(store.table[0].scheduledTime, 'PPPP', { locale: nl }) }}
+                    ({{ formatAge(store.table[0].scheduledTime) }} geleden).
+                    Controleer of dit de gewenste datum is.
+                </p>
+            </ModalDialog>
+        </Transition>
+        <Transition>
+            <ModalDialog v-if="showDataAgeNotification && store.metadata" @dismiss="showDataAgeNotification = false">
+                <h3>Verouderde gegevens</h3>
+                <p id="file-upload-notice">
+                    Het geüploade bestand is aangemaakt op
+                    {{ format(store.metadata.lastModified, 'PPPP', { locale: nl }) }}
+                    ({{ formatAge(store.metadata.lastModified) }} geleden).
+                    De programmering kan veranderd zijn.
                 </p>
             </ModalDialog>
         </Transition>

@@ -26,6 +26,8 @@ type BookingsData = {
 }
 
 export const useTheAnyThingStore = defineStore('theanything', () => {
+
+    console.trace()
     const theAnyThingTheatreId = useStorage<string>('theanything-theatre-id', '')
     const bookings = ref<TheAnyThingBooking[]>([]);
     const startedAnnouncementBookingIds = new Set<string>();

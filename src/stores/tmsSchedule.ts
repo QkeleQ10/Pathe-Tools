@@ -16,7 +16,7 @@ export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
     const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time1', true);
 
     const table = ref<Show[]>([]);
-    const metadata = ref<FileMetadata | {}>({});
+    const metadata = ref<FileMetadata | null>(null);
     const status = ref<'no-connection' | 'no-credentials' | 'sending' | 'sent' | 'send-error' | 'receiving' | 'received' | 'receive-error' | 'error'>('no-connection');
     const flags = ref<string[]>([]);
 
@@ -259,7 +259,7 @@ export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
             .replace(" IMX", " IMAX")
             .replace(" PAUZE", '')
 
-        const possibleTags = ['4DX', 'ATMOS', 'IMAX', 'DOLBY', 'SCREENX', '3D', 'ROOFTOP', 'Music', 'Pride', 'PrideNight', 'Ladies', 'FILM\\+', 'Award', 'Premiere', 'Bollywood', 'BESLOTEN', 'Besloten', 'Re-release', 'NL', 'HFR'];
+        const possibleTags = ['4DX', 'ATMOS', 'IMAX', 'DOLBY', 'SCREENX', '3D', 'ROOFTOP', 'Music', 'Pride', 'PrideNight', 'Ladies', 'FILM\\+', 'Award', 'Premiere', 'Bollywood', 'KLEUTER', 'BESLOTEN', 'Besloten', 'Re-release', 'NL', 'HFR'];
         const tagsString = transformedString
             .match(new RegExp(`(\\s((${possibleTags.join(')|(')})|\\([A-Z]+\\)))+`, 'g'))?.[0].slice(1) || '';
         return {

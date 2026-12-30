@@ -189,96 +189,93 @@ function applyShowChanges(
                 <p style="margin-top: -16px;">{{ show.playlist }}</p>
 
                 <div class="edit-show-form">
-                    <div>
-                        <div class="label">Titel</div>
-                        <Input type="text" class="show-title" spellcheck="false" autocomplete="off" id="show-edit-title"
-                            v-model="draft.title" :class="{ 'too-long': draft.title.length > 38 }">
-                        </Input>
+                    <em class="label">Algemeen</em>
+                    <div class="section">
+                        <div>
+                            <div class="label">Titel</div>
+                            <Input type="text" class="show-title" spellcheck="false" autocomplete="off"
+                                id="show-edit-title" v-model="draft.title"
+                                :class="{ 'too-long': draft.title.length > 38 }">
+                            </Input>
+                        </div>
+
+                        <div class="cols2">
+                            <div>
+                                <div class="label">Zaal</div>
+                                <Input type="text" class="show-auditorium" spellcheck="false" autocomplete="off"
+                                    id="show-edit-auditorium" :model-value="draft.auditorium"
+                                    @update:model-value="updateAuditorium">
+                                </Input>
+                                <Button v-if="draft.auditorium" class="tertiary" style="margin-top: 6px;"
+                                    @click="auditoriumEditDialogVisible = true">
+                                    Zaalaanduiding bewerken
+                                </Button>
+                            </div>
+                            <div>
+                                <div class="label">Aanvang</div>
+                                <InputDate class="show-time" id="show-edit-scheduled-time"
+                                    :model-value="draft.scheduledTime" @update:model-value="updateScheduledTime"
+                                    style="width: 100%;">
+                                </InputDate>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="cols2">
+                    <em class="label">Tijden</em>
+                    <div class="cols2 section">
                         <div>
-                            <div class="label">Zaal</div>
-                            <Input type="text" class="show-auditorium" spellcheck="false" autocomplete="off"
-                                id="show-edit-auditorium" :model-value="draft.auditorium"
-                                @update:model-value="updateAuditorium">
-                            </Input>
-                            <Button v-if="draft.auditorium" class="tertiary" style="margin-top: 6px;"
-                                @click="auditoriumEditDialogVisible = true">
-                                Zaalaanduiding bewerken
-                            </Button>
+                            <div class="label">Start voorprogramma</div>
+                            <InputDate class="show-time" id="show-edit-show-time" v-model="draft.showTime"
+                                style="width: 100%;">
+                            </InputDate>
                         </div>
                         <div>
-                            <div class="label">Aanvang</div>
-                            <InputDate class="show-time" id="show-edit-scheduled-time"
-                                :model-value="draft.scheduledTime" @update:model-value="updateScheduledTime"
+                            <div class="label">Start hoofdfilm</div>
+                            <InputDate class="show-time" id="show-edit-mainshow-time" v-model="draft.mainShowTime"
+                                style="width: 100%;">
+                            </InputDate>
+                        </div>
+                        <div>
+                            <div class="label">Aftiteling</div>
+                            <InputDate class="show-time" id="show-edit-credits-time" v-model="draft.creditsTime"
+                                style="width: 100%;">
+                            </InputDate>
+                        </div>
+                        <div>
+                            <div class="label">Einde voorstelling</div>
+                            <InputDate class="show-time" id="show-edit-end-time" v-model="draft.endTime"
                                 style="width: 100%;">
                             </InputDate>
                         </div>
                     </div>
 
-                    <div>
-                        <div class="label">Tijden</div>
-                        <div class="cols2 enclose">
-                            <div>
-                                <div class="label">Start voorprogramma</div>
-                                <InputDate class="show-time" id="show-edit-show-time" v-model="draft.showTime"
-                                    style="width: 100%;">
-                                </InputDate>
-                            </div>
-                            <div>
-                                <div class="label">Start hoofdfilm</div>
-                                <InputDate class="show-time" id="show-edit-mainshow-time" v-model="draft.mainShowTime"
-                                    style="width: 100%;">
-                                </InputDate>
-                            </div>
-                            <div>
-                                <div class="label">Aftiteling</div>
-                                <InputDate class="show-time" id="show-edit-credits-time" v-model="draft.creditsTime"
-                                    style="width: 100%;">
-                                </InputDate>
-                            </div>
-                            <div>
-                                <div class="label">Einde voorstelling</div>
-                                <InputDate class="show-time" id="show-edit-end-time" v-model="draft.endTime"
-                                    style="width: 100%;">
-                                </InputDate>
-                            </div>
+                    <em class="label">Pauze</em>
+                    <div class="cols2 section">
+                        <div style="grid-column: 1 / -1; margin-bottom: 8px;">
+                            <InputSwitch identifier="show-edit-has-intermission" :model-value="draft.hasIntermission"
+                                @update:model-value="updateHasIntermission">
+                                Voorstelling met pauze
+                            </InputSwitch>
                         </div>
-                    </div>
-
-                    <div>
-                        <div class="label">Pauze</div>
-                        <div class="cols2 enclose">
-                            <div style="grid-column: 1 / -1; margin-bottom: 8px;">
-                                <InputSwitch identifier="show-edit-has-intermission"
-                                    :model-value="draft.hasIntermission" @update:model-value="updateHasIntermission">
-                                    Voorstelling met pauze
-                                </InputSwitch>
-                            </div>
-                            <div>
-                                <div class="label">Start pauze</div>
-                                <InputDate class="show-time" id="show-edit-intermission-start"
-                                    :disabled="!draft.hasIntermission"
-                                    :model-value="draft.intermissionTime ?? undefined"
-                                    @update:model-value="updateIntermissionTime" style="width: 100%;">
-                                </InputDate>
-                            </div>
-                            <div>
-                                <div class="label">Einde pauze</div>
-                                <InputDate class="show-time" id="show-edit-intermission-end"
-                                    :disabled="!draft.hasIntermission"
-                                    :model-value="draft.intermissionEndTime ?? undefined"
-                                    @update:model-value="draft.intermissionEndTime = $event ?? null"
-                                    style="width: 100%;">
-                                </InputDate>
-                            </div>
-                            <p v-show="draft.hasIntermission" style="grid-column: 1 / -1;">Klopt de pauzetijd niet?
-                                <Button class="tertiary" @click="filmEditDialogVisible = true">
-                                    Filmgegevens bewerken
-                                </Button>.
-                            </p>
+                        <div>
+                            <div class="label">Start pauze</div>
+                            <InputDate class="show-time" id="show-edit-intermission-start"
+                                :disabled="!draft.hasIntermission" :model-value="draft.intermissionTime ?? undefined"
+                                @update:model-value="updateIntermissionTime" style="width: 100%;">
+                            </InputDate>
                         </div>
+                        <div>
+                            <div class="label">Einde pauze</div>
+                            <InputDate class="show-time" id="show-edit-intermission-end"
+                                :disabled="!draft.hasIntermission" :model-value="draft.intermissionEndTime ?? undefined"
+                                @update:model-value="draft.intermissionEndTime = $event ?? null" style="width: 100%;">
+                            </InputDate>
+                        </div>
+                        <p v-show="draft.hasIntermission" style="grid-column: 1 / -1;">Klopt de pauzetijd niet?
+                            <Button class="tertiary" @click="filmEditDialogVisible = true">
+                                Filmgegevens bewerken
+                            </Button>.
+                        </p>
                     </div>
 
                     <div class="show-edit-actions">
@@ -299,7 +296,7 @@ function applyShowChanges(
 </template>
 
 <style scoped>
-.edit-show-form {
+.section {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -309,12 +306,6 @@ function applyShowChanges(
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px 8px;
-}
-
-.enclose {
-    border: 1px solid #ffffff14;
-    border-radius: 8px;
-    padding: 16px;
 }
 
 .show-edit-actions {
