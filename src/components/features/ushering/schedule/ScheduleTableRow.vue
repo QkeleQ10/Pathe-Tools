@@ -39,6 +39,7 @@ const plfTypes = useStorage<Record<PLF, boolean>>('plf-types', {
 const contextMenuVisible = ref(false);
 const contextMenuX = ref(0);
 const contextMenuY = ref(0);
+const contextMenuTrigger = ref<HTMLElement | null>(null);
 const printRow = ref(true);
 const showEditDialogVisible = ref(false);
 const filmEditDialogVisible = ref(false);
@@ -46,6 +47,7 @@ const auditoriumEditDialogVisible = ref(false);
 
 function displayContextMenu(event: MouseEvent) {
     event.preventDefault();
+    contextMenuTrigger.value = event.currentTarget as HTMLElement;
     contextMenuX.value = event.clientX;
     contextMenuY.value = event.clientY;
     contextMenuVisible.value = true;
@@ -164,25 +166,23 @@ const plfIcons: Record<PLF, any> = {
         </template>
     </tr>
 
-    <Transition>
-        <ContextMenu v-if="contextMenuVisible" class="dark" @click-outside="contextMenuVisible = false"
-            :x="contextMenuX" :y="contextMenuY">
-            <button @click="printRow = !printRow; contextMenuVisible = false">
-                <!-- <div class="check" :class="{ 'empty': printRow }"></div> -->
-                Deze regel verbergen
-            </button>
-            <hr>
-            <button @click="openShowEditDialog">
-                Voorstelling bewerken
-            </button>
-            <button @click="openFilmEditDialog">
-                Filmgegevens bewerken
-            </button>
-            <button v-if="show.auditorium" @click="openAuditoriumEditDialog">
-                Zaalaanduiding bewerken
-            </button>
-        </ContextMenu>
-    </Transition>
+    <Popover :open="contextMenuVisible" :trigger="contextMenuTrigger" @click-outside="contextMenuVisible = false"
+        :x="contextMenuX" :y="contextMenuY">
+        <button @click="printRow = !printRow; contextMenuVisible = false">
+            <!-- <div class="check" :class="{ 'empty': printRow }"></div> -->
+            Deze regel verbergen
+        </button>
+        <hr>
+        <button @click="openShowEditDialog">
+            Voorstelling bewerken
+        </button>
+        <button @click="openFilmEditDialog">
+            Filmgegevens bewerken
+        </button>
+        <button v-if="show.auditorium" @click="openAuditoriumEditDialog">
+            Zaalaanduiding bewerken
+        </button>
+    </Popover>
 
     <ShowEditDialog v-if="showEditDialogVisible" :show="show.sourceShow ?? show" :is-new="false"
         @save="showEditDialogVisible = false" @remove="printRow = false; showEditDialogVisible = false"

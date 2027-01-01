@@ -5,8 +5,12 @@ import { format } from 'date-fns';
 import { useStorage, useWindowSize } from '@vueuse/core';
 import { useInternetTime } from './composables/useInternetTime';
 import GlobalSettings from './components/features/sections/GlobalSettings.vue';
+import AccountMenu from './components/features/auth/AccountMenu.vue';
+import { useAuthStore } from './stores/auth';
 
 const { width: windowWidth, height: windowHeight } = useWindowSize()
+const authStore = useAuthStore();
+void authStore.initialize();
 
 const internetTime = useInternetTime();
 provide('internetTime', internetTime);
@@ -55,11 +59,8 @@ function openExternalLink(url: string) {
             </nav>
 
             <div class="flex" style="align-items: center; gap: 0;">
-                <a @click="aboutOpen = true" title="Over deze website">
-                    <Icon>help</Icon>
-                </a>
-                <IconButton @click="settingsOpen = true" title="Globale instellingen">settings</IconButton>
                 <div id="clock">{{ format(internetTime, 'HH:mm:ss') }}</div>
+                <AccountMenu @open-settings="settingsOpen = true" @open-about="aboutOpen = true" />
             </div>
 
         </div>
@@ -188,8 +189,7 @@ nav {
     align-items: center;
 }
 
-header a,
-header button {
+header a {
     margin-right: 2em;
     color: #ffffffb3;
     font-weight: 500;
@@ -219,7 +219,8 @@ header button.active {
     overflow-y: auto;
 }
 
-#clock {
+#clock,
+header .account-trigger .icon {
     color: #ffffffb3;
 }
 </style>

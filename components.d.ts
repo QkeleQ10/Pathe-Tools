@@ -13,7 +13,6 @@ declare module 'vue' {
   export interface GlobalComponents {
     Button: typeof import('./src/components/ui/Button.vue')['default']
     Chip: typeof import('./src/components/ui/Chip.vue')['default']
-    ContextMenu: typeof import('./src/components/ui/ContextMenu.vue')['default']
     FileUploadBlock: typeof import('./src/components/ui/FileUploadBlock.vue')['default']
     FileUploadButton: typeof import('./src/components/ui/FileUploadButton.vue')['default']
     HeroImage: typeof import('./src/components/ui/HeroImage.vue')['default']
@@ -26,6 +25,7 @@ declare module 'vue' {
     InputSwitch: typeof import('./src/components/ui/InputSwitch.vue')['default']
     InvokableModalDialog: typeof import('./src/components/ui/InvokableModalDialog.vue')['default']
     ModalDialog: typeof import('./src/components/ui/ModalDialog.vue')['default']
+    Popover: typeof import('./src/components/ui/Popover.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     Select: typeof import('./src/components/ui/Select.vue')['default']

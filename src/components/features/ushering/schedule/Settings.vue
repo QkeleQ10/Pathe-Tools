@@ -31,7 +31,6 @@ const rowHeightMultiplier = useStorage('schedule-row-height-multiplier', 1);
 
 const defaultIntermissionDuration = useStorage('default-intermission-duration', 12) // duration of intermissions in minutes
 const specialIntermissionDuration = useStorage('special-intermission-duration', 20) // duration of intermissions in minutes
-const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time1', true)
 
 </script>
 
@@ -75,9 +74,6 @@ const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time1'
                         <span class="unit">minuten</span>
                     </InputGroup>
                 </div>
-                <InputSwitch identifier="useSupabaseIntermissionTime" v-model="useSupabaseIntermissionTime">
-                    Experimentele pauzetijdberekening
-                </InputSwitch>
             </SettingsSection>
 
             <SettingsSection category-id="auditoriums" title="Zaalaanduidingen">

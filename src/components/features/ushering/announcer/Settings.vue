@@ -18,7 +18,6 @@ const emit = defineEmits(['regenerate', 'scheduleAnnouncements']);
 
 const defaultIntermissionDuration = useStorage('default-intermission-duration', 12) // duration of intermissions in minutes
 const specialIntermissionDuration = useStorage('special-intermission-duration', 20) // duration of intermissions in minutes
-const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time1', true)
 
 const preferredVoices = useStorage<string[]>('preferred-voices', [defaultVoiceKey]);
 const voiceBehaviour = useStorage<'roundrobin'>('voice-behaviour', 'roundrobin'); // only one behaviour for now, but maybe more in the future
@@ -94,9 +93,6 @@ const announceTheAnythingNextBooking = useStorage<'none' | 'time' | 'duration'>(
                         <span class="unit">minuten</span>
                     </InputGroup>
                 </div>
-                <InputSwitch identifier="useSupabaseIntermissionTime" v-model="useSupabaseIntermissionTime">
-                    Experimentele pauzetijdberekening
-                </InputSwitch>
             </SettingsSection>
 
             <SettingsSection category-id="voice" title="Geluid">

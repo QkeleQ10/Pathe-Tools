@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia';
 import { ref, computed, watch } from 'vue';
-import { useIntervalFn, useStorage, useWebSocket } from '@vueuse/core';
+import { useIntervalFn, useWebSocket } from '@vueuse/core';
 import { TheAnyThingBooking } from '@/scripts/types';
+import { useAuthStore } from '@/stores/auth';
 
 type BookingsDataObject = {
     bookingId: string;
@@ -28,7 +29,11 @@ type BookingsData = {
 export const useTheAnyThingStore = defineStore('theanything', () => {
 
     console.trace()
-    const theAnyThingTheatreId = useStorage<string>('theanything-theatre-id', '')
+    const auth = useAuthStore();
+    const theAnyThingTheatreId = computed(() => {
+        const id = auth.profile?.theanything_id;
+        return id === null || id === undefined ? '' : String(id).trim();
+    });
     const bookings = ref<TheAnyThingBooking[]>([]);
     const startedAnnouncementBookingIds = new Set<string>();
     const timestamp = ref<number>(0);

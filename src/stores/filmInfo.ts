@@ -1,13 +1,18 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
-
-const endpoint = import.meta.env.VITE_SUPABASE_URL + '/rest/v1/film_info';
+import { supabase } from '@/lib/supabase';
+import { useAuthStore } from '@/stores/auth';
 
 export type FilmInfo = {
   cpl: string;
   hasCreditsStinger: boolean | null;
   intermissionTimeMs: number | null;
   updatedAt: string;
+  updatedBy: string | null;
+  updatedByProfile: {
+    username: string | null;
+    avatarUrl: string | null;
+  } | null;
 };
 
 type ApiFilmInfo = {
@@ -15,6 +20,13 @@ type ApiFilmInfo = {
   has_credits_stinger: boolean | null;
   intermission_time_ms: number | null;
   updated_at: string;
+  updated_by: string | null;
+};
+
+type ApiProfileSummary = {
+  id: string;
+  username: string | null;
+  avatar_url: string | null;
 };
 
 function isApiFilmInfo(value: unknown): value is ApiFilmInfo {
@@ -37,7 +49,41 @@ function isApiFilmInfo(value: unknown): value is ApiFilmInfo {
       )
     )
     && typeof row.updated_at === 'string'
-    && Number.isFinite(Date.parse(row.updated_at));
+    && Number.isFinite(Date.parse(row.updated_at))
+    && (typeof row.updated_by === 'string' || row.updated_by === null);
+}
+
+function isApiProfileSummary(value: unknown): value is ApiProfileSummary {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+
+  return typeof row.id === 'string'
+    && (typeof row.username === 'string' || row.username === null)
+    && (typeof row.avatar_url === 'string' || row.avatar_url === null);
+}
+
+async function fetchAuthorProfiles(ids: string[]): Promise<Map<string, NonNullable<FilmInfo['updatedByProfile']>>> {
+  if (!ids.length) return new Map();
+
+  const { data: payload, error: profileError } = await supabase
+    .from('profiles')
+    .select('id, username, avatar_url')
+    .in('id', ids);
+  if (profileError) throw profileError;
+  if (!Array.isArray(payload)) throw new Error('Profile response was not a list');
+
+  const profilesById = new Map<string, NonNullable<FilmInfo['updatedByProfile']>>();
+  payload.forEach((profile: unknown, index: number) => {
+    if (!isApiProfileSummary(profile)) {
+      throw new Error(`Invalid profile record at index ${index}`);
+    }
+    profilesById.set(profile.id, {
+      username: profile.username,
+      avatarUrl: profile.avatar_url,
+    });
+  });
+
+  return profilesById;
 }
 
 function normalizeCpl(cpl: string): string {
@@ -49,6 +95,7 @@ export function getCplPrefix(cpl: string): string {
 }
 
 export const useFilmInfoStore = defineStore('filmInfo', () => {
+  const authStore = useAuthStore();
   const records = ref<FilmInfo[]>([]);
   const status = ref<'idle' | 'loading' | 'loaded' | 'error'>('idle');
   const error = ref<Error | null>(null);
@@ -71,51 +118,49 @@ export const useFilmInfoStore = defineStore('filmInfo', () => {
     error.value = null;
 
     try {
-      const apiKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-      if (!apiKey) {
-        throw new Error('Missing VITE_SUPABASE_PUBLISHABLE_KEY configuration');
-      }
-
-      const url = new URL(endpoint);
-      url.searchParams.set(
-        'select',
-        'cpl,has_credits_stinger,intermission_time_ms,updated_at',
-      );
-      url.searchParams.set('order', 'updated_at.desc,cpl.asc');
-
-      const response = await fetch(url, {
-        headers: {
-          apikey: apiKey,
-          Accept: 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        const details = await response.text();
-        throw new Error(
-          `Film info request failed (${response.status}): ${details || response.statusText}`,
-        );
-      }
-
-      const payload: unknown = await response.json();
+      const { data: payload, error: filmInfoError } = await supabase
+        .from('film_info')
+        .select('cpl, has_credits_stinger, intermission_time_ms, updated_at, updated_by')
+        .order('updated_at', { ascending: false })
+        .order('cpl', { ascending: true });
+      if (filmInfoError) throw filmInfoError;
       if (!Array.isArray(payload)) {
         throw new Error('Film info response was not a list');
       }
 
-      const loadedRecords = payload.map((row: unknown, index: number) => {
+      const apiRecords = payload.map((row: unknown, index: number) => {
         if (!isApiFilmInfo(row)) {
           throw new Error(`Invalid film info record at index ${index}`);
         }
 
-        return {
+        const record: FilmInfo = {
           cpl: row.cpl,
           hasCreditsStinger: row.has_credits_stinger,
           intermissionTimeMs: row.intermission_time_ms,
           updatedAt: row.updated_at,
+          updatedBy: row.updated_by,
+          updatedByProfile: null,
+        };
+        return {
+          record,
+          updatedBy: row.updated_by,
         };
       });
 
-      records.value = loadedRecords;
+      const updatedByIds = [...new Set(
+        apiRecords.flatMap(({ updatedBy }) => updatedBy ? [updatedBy] : []),
+      )];
+      if (updatedByIds.length) {
+        const profileById = await fetchAuthorProfiles(updatedByIds);
+
+        apiRecords.forEach(({ record }) => {
+          if (record.updatedBy) {
+            record.updatedByProfile = profileById.get(record.updatedBy) ?? null;
+          }
+        });
+      }
+
+      records.value = apiRecords.map(({ record }) => record);
       status.value = 'loaded';
     } catch (cause) {
       const loadError = cause instanceof Error ? cause : new Error(String(cause));
@@ -143,5 +188,46 @@ export const useFilmInfoStore = defineStore('filmInfo', () => {
       )[0];
   }
 
-  return { records, status, error, loadFilmInfo, getFilmInfo };
+  async function saveFilmInfo(filmInfo: Pick<FilmInfo, 'cpl' | 'hasCreditsStinger' | 'intermissionTimeMs'>): Promise<FilmInfo> {
+    if (!authStore.user) {
+      throw new Error('You must be signed in to save film info');
+    }
+
+    const cpl = filmInfo.cpl.trim();
+    if (!cpl) throw new Error('CPL cannot be empty');
+
+    const { data, error: saveError } = await supabase
+      .from('film_info')
+      .upsert({
+        cpl,
+        has_credits_stinger: filmInfo.hasCreditsStinger,
+        intermission_time_ms: filmInfo.intermissionTimeMs,
+      }, { onConflict: 'cpl' })
+      .select('cpl, has_credits_stinger, intermission_time_ms, updated_at, updated_by')
+      .single();
+
+    if (saveError) throw saveError;
+    if (!isApiFilmInfo(data)) throw new Error('Invalid saved film info response');
+
+    const savedFilmInfo: FilmInfo = {
+      cpl: data.cpl,
+      hasCreditsStinger: data.has_credits_stinger,
+      intermissionTimeMs: data.intermission_time_ms,
+      updatedAt: data.updated_at,
+      updatedBy: data.updated_by,
+      updatedByProfile: authStore.profile?.id === data.updated_by
+        ? {
+          username: authStore.profile.username,
+          avatarUrl: authStore.profile.avatar_url,
+        }
+        : null,
+    };
+    const existingIndex = records.value.findIndex(record => normalizeCpl(record.cpl) === normalizeCpl(cpl));
+    if (existingIndex < 0) records.value.push(savedFilmInfo);
+    else records.value[existingIndex] = savedFilmInfo;
+
+    return savedFilmInfo;
+  }
+
+  return { records, status, error, loadFilmInfo, getFilmInfo, saveFilmInfo };
 });

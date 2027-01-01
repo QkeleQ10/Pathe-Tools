@@ -18,6 +18,7 @@ const isNewShow = ref(false);
 const contextMenuVisible = ref(false);
 const contextMenuX = ref(0);
 const contextMenuY = ref(0);
+const contextMenuTrigger = ref<HTMLElement | null>(null);
 
 const internetTime = inject<Ref<Date>>('internetTime', ref(new Date()));
 const shows = computed(() => [...store.table].sort((a, b) => a.scheduledTime.getTime() - b.scheduledTime.getTime()));
@@ -58,6 +59,7 @@ function openShowEditDialog(show: Show) {
 }
 
 function openFilmContextMenu(show: Show, event: MouseEvent) {
+    contextMenuTrigger.value = event.currentTarget as HTMLElement;
     contextMenuX.value = event.clientX;
     contextMenuY.value = event.clientY;
     showForFilmContextMenu.value = show;
@@ -133,20 +135,18 @@ function addShow() {
         <AuditoriumEditDialog v-if="auditoriumBeingEdited" :auditorium="auditoriumBeingEdited"
             @dismiss="auditoriumBeingEdited = null" />
 
-        <Transition>
-            <ContextMenu v-if="contextMenuVisible" class="dark" @click-outside="contextMenuVisible = false"
-                :x="contextMenuX" :y="contextMenuY">
-                <button v-if="showForFilmContextMenu" @click="openShowEditDialog(showForFilmContextMenu)">
-                    Voorstelling bewerken
-                </button>
-                <button @click="openFilmEditDialog">
-                    Filmgegevens bewerken
-                </button>
-                <button v-if="showForFilmContextMenu?.auditorium" @click="openAuditoriumEditDialog">
-                    Zaalaanduiding bewerken
-                </button>
-            </ContextMenu>
-        </Transition>
+        <Popover :open="contextMenuVisible" :trigger="contextMenuTrigger"
+            @click-outside="contextMenuVisible = false" :x="contextMenuX" :y="contextMenuY">
+            <button v-if="showForFilmContextMenu" @click="openShowEditDialog(showForFilmContextMenu)">
+                Voorstelling bewerken
+            </button>
+            <button @click="openFilmEditDialog">
+                Filmgegevens bewerken
+            </button>
+            <button v-if="showForFilmContextMenu?.auditorium" @click="openAuditoriumEditDialog">
+                Zaalaanduiding bewerken
+            </button>
+        </Popover>
 
         <div class="flex buttons" style="gap:24px; margin-top: 16px;">
             <Button class="tertiary" @click="addShow">

@@ -13,7 +13,6 @@ interface TmsScheduleJson {
 
 export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
     const filmInfoStore = useFilmInfoStore();
-    const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time1', true);
 
     const table = ref<Show[]>([]);
     const metadata = ref<FileMetadata | null>(null);
@@ -92,9 +91,7 @@ export const useTmsScheduleStore = defineStore('tmsSchedule', () => {
             }
 
             let intermissionTime: Date | null = null;
-            if (useSupabaseIntermissionTime.value && filmInfo.intermissionTimeMs !== null) {
-                // TODO: Currently opt-in during testing phase!
-                // TODO: Verify what intermissionTimeMs is relative to.
+            if (filmInfo.intermissionTimeMs !== null) {
                 intermissionTime = new Date(show.mainShowTime.getTime() + filmInfo.intermissionTimeMs);
             }
 

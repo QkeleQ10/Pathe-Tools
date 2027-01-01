@@ -30,19 +30,9 @@ select:open {
 select option {
     height: 32px;
     background-color: transparent;
-    color: light-dark(#000, #fff);
+    color: currentColor;
     font: 14px Heebo, arial, sans-serif;
     border-radius: 6px;
-
-    &:hover {
-        background-color: light-dark(#f0f0f0, #505050);
-    }
-
-    &:checked {
-        font-weight: 600;
-        outline: 2px solid var(--yellow2);
-        outline-offset: -2px;
-    }
 
     &::checkmark {
         content: 'check';
@@ -68,33 +58,35 @@ select option {
         appearance: base-select;
 
         margin-block: 6px;
-        padding: 4px;
-
-        background-color: light-dark(#fff, #3a3a3a);
+        padding: 6px;
+        min-width: min(240px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
+        color: #fff;
+        background-color: #303030;
         border: 1px solid #ffffff14;
+        border-radius: 8px;
+        box-shadow: 6px 6px 16px 2px #000000bb;
+        animation: dropdownIn 100ms ease both;
+    }
+
+    select option {
+        display: flex;
+        align-items: center;
+        min-height: 38px;
+        padding: 6px 12px;
+        color: inherit;
+        background: transparent;
+        font: 500 14px Heebo, Arial, sans-serif;
         border-radius: 6px;
-        box-shadow: 2px 2px 8px 2px #00000070;
-
-        transform-origin: top;
-        animation: dropdownIn 150ms ease;
-    }
-}
-
-@keyframes dropdownIn {
-    0% {
-        clip-path: inset(50% 0 0 0 round 6px);
-        transform: translateY(-50%);
-        opacity: 0;
     }
 
-    99% {
-        clip-path: inset(0 0 0 0 round 6px);
+    select option:hover,
+    select option:checked {
+        background-color: #ffffff14;
     }
 
-    100% {
-        clip-path: none;
-        transform: translateY(0);
-        opacity: 1;
+    select option:checked {
+        font-weight: 600;
     }
 }
 </style>

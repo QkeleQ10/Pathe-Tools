@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { Show } from '@/scripts/types';
 import { FilmInfo, getCplPrefix, useFilmInfoStore } from '@/stores/filmInfo';
+import { useAuthStore } from '@/stores/auth';
 import { format } from 'date-fns';
 import { nl } from 'date-fns/locale';
 
@@ -14,11 +15,18 @@ defineEmits<{
 }>();
 
 const filmInfoStore = useFilmInfoStore();
+const auth = useAuthStore();
 const filmInfos = ref<FilmInfo[]>([]);
 const draft = ref<FilmInfo | null>(null);
 const intermissionInput = ref('');
 const loading = ref(true);
 const loadError = ref<string | null>(null);
+const saving = ref(false);
+const saveError = ref<string | null>(null);
+const saved = ref(false);
+const intermissionInputIsValid = computed(() =>
+    intermissionInput.value === '' || parseIntermissionTime(intermissionInput.value) !== null
+);
 
 const relatedFilmInfos = computed(() => {
     const showPrefix = getCplPrefix(props.show.feature);
@@ -55,6 +63,8 @@ onMounted(async () => {
                 hasCreditsStinger: null,
                 intermissionTimeMs: null,
                 updatedAt: '',
+                updatedBy: '',
+                updatedByProfile: null,
             };
         intermissionInput.value = draft.value.intermissionTimeMs === null
             ? ''
@@ -94,6 +104,32 @@ function formatMilliseconds(ms: number): string {
     return `${hours}:${minutes}:${seconds}`;
 }
 
+function getUpdatedByName(filmInfo: FilmInfo): string {
+    if (!filmInfo.updatedBy) return 'administrator';
+    return filmInfo.updatedByProfile?.username || 'Onbekende gebruiker';
+}
+
+async function saveFilmInfo() {
+    if (!draft.value || !auth.user || saving.value) return;
+
+    saving.value = true;
+    saveError.value = null;
+    saved.value = false;
+    try {
+        const savedFilmInfo = await filmInfoStore.saveFilmInfo(draft.value);
+        draft.value = { ...savedFilmInfo };
+        filmInfos.value = [...filmInfoStore.records];
+        intermissionInput.value = savedFilmInfo.intermissionTimeMs === null
+            ? ''
+            : formatMilliseconds(savedFilmInfo.intermissionTimeMs);
+        saved.value = true;
+    } catch (cause) {
+        saveError.value = cause instanceof Error ? cause.message : String(cause);
+    } finally {
+        saving.value = false;
+    }
+}
+
 </script>
 
 <template>
@@ -114,8 +150,12 @@ function formatMilliseconds(ms: number): string {
                         <em class="label">Deze CPL</em>
                         <div class="section" v-if="draft">
                             <h4><code>{{ draft.cpl }}</code></h4>
-                            <small v-if="hasExactMatch">
-                                Bijgewerkt op {{ format(draft.updatedAt, 'PPPp', { locale: nl }) }}
+                            <small v-if="hasExactMatch" class="film-info-author">
+                                <img v-if="draft.updatedByProfile?.avatarUrl" :src="draft.updatedByProfile.avatarUrl">
+                                <span>
+                                    Ingediend door {{ getUpdatedByName(draft) }}
+                                    op {{ format(draft.updatedAt, 'PPPp', { locale: nl }) }}
+                                </span>
                             </small>
                             <small v-else>Er is nog niets ingediend voor deze CPL</small>
                             <div class="cols2">
@@ -144,13 +184,21 @@ function formatMilliseconds(ms: number): string {
                                 </div>
                             </div>
                             <div class="film-edit-actions">
-                                <Button class="primary" disabled>
+                                <Button class="primary" :disabled="!auth.user || saving || !intermissionInputIsValid"
+                                    @click="saveFilmInfo">
                                     <Icon>save</Icon> Opslaan
                                 </Button>
                             </div>
-                            <p>
-                                Er wordt gewerkt aan deze functionaliteit! Je kunt nog niet opslaan.
+                            <p v-if="!intermissionInputIsValid" role="alert" class="error">
+                                Vul de pauzetijd in als HH:MM:SS.
                             </p>
+                            <p v-if="!auth.user" class="hint">
+                                Log in om filmgegevens op te slaan.
+                            </p>
+                            <p v-if="saveError" role="alert" class="error">Filmgegevens konden niet worden opgeslagen:
+                                {{ saveError }}
+                            </p>
+                            <p v-else-if="saved" role="status" class="hint">Filmgegevens opgeslagen.</p>
                         </div>
 
 
@@ -160,12 +208,18 @@ function formatMilliseconds(ms: number): string {
                                 <p v-if="!hasExactMatch">Dit zijn gegevens van andere CPL's van dezelfde film.<br>
                                     Omdat er geen gegevens zijn ingediend voor de CPL van de gekozen voorstelling,
                                     worden de best beschikbare gegevens gebruikt (bovenste in deze lijst).</p>
-                                <p v-else>Dit zijn gegevens van andere CPL's van dezelfde film. Deze wordt
+                                <p v-else>Dit zijn gegevens van andere CPL's van dezelfde film. Deze worden
                                     gebruikt als er geen gegevens zijn voor de CPL van deze voorstelling.</p>
                                 <div v-for="filmInfo in otherFilmInfos" :key="filmInfo.cpl" class="film-info-entry">
                                     <h4><code>{{ filmInfo.cpl }}</code></h4>
-                                    <small>Bijgewerkt op
-                                        {{ format(filmInfo.updatedAt, 'PPPp', { locale: nl }) }}</small>
+                                    <small class="film-info-author">
+                                        <img v-if="filmInfo.updatedByProfile?.avatarUrl"
+                                            :src="filmInfo.updatedByProfile.avatarUrl">
+                                        <span>
+                                            Ingediend door {{ getUpdatedByName(filmInfo) }}
+                                            op {{ format(filmInfo.updatedAt, 'PPPp', { locale: nl }) }}
+                                        </span>
+                                    </small>
                                     <div class="cols2">
                                         <div>
                                             <div class="label">Pauzetijd</div>
@@ -206,6 +260,10 @@ function formatMilliseconds(ms: number): string {
     margin-bottom: 16px;
     border-radius: 6px;
     background-color: #ffffff0d;
+
+    *>p:first-child {
+        margin-top: 0;
+    }
 }
 
 h4 {
@@ -217,6 +275,21 @@ h4 {
 
 small {
     color: #808080;
+}
+
+.film-info-author {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.film-info-author img {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    object-fit: cover;
 }
 
 .film-info-entry {
@@ -235,5 +308,14 @@ small {
 .film-edit-actions {
     display: flex;
     gap: 8px;
+}
+
+.hint {
+    color: #ffffffa6;
+}
+
+.error {
+    color: #ff8a8a;
+    overflow-wrap: anywhere;
 }
 </style>

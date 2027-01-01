@@ -13,7 +13,6 @@ const dialogActive = ref(false);
 
 const defaultIntermissionDuration = useStorage('default-intermission-duration', 12) // duration of intermissions in minutes
 const specialIntermissionDuration = useStorage('special-intermission-duration', 20) // duration of intermissions in minutes
-const useSupabaseIntermissionTime = useStorage('use-supabase-intermission-time1', true)
 
 function exportSettings(): void {
     const data: Record<string, any> = {};
@@ -89,9 +88,6 @@ function clearSettings(): void {
                         <span class="unit">minuten</span>
                     </InputGroup>
                 </div>
-                <InputSwitch identifier="useSupabaseIntermissionTime" v-model="useSupabaseIntermissionTime">
-                    Experimentele pauzetijdberekening
-                </InputSwitch>
             </SettingsSection>
 
             <SettingsSection category-id="auditoriums" title="Zaalaanduidingen">
@@ -99,9 +95,6 @@ function clearSettings(): void {
             </SettingsSection>
 
             <SettingsSection category-id="theanything" title="TheAnyThing">
-                <InputGroup type="text" id="theAnyThingTheatreId" v-model="theAnyThingStore.theatreId">
-                    <template #label>Theater-ID</template>
-                </InputGroup>
                 <StatusBox :health="theAnyThingStore.status === 'OPEN'
                     ? 'healthy'
                     : theAnyThingStore.status === 'CONNECTING'

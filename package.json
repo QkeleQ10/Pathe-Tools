@@ -8,6 +8,7 @@
         "preview": "vite preview"
     },
     "dependencies": {
+        "@supabase/supabase-js": "^2.121.0",
         "@vueuse/core": "^15.0.0",
         "date-fns": "^4.4.0",
         "fast-average-color": "^9.5.0",
